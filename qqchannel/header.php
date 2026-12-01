@@ -11,7 +11,14 @@
     'tag'      => _t('标签 %s 下的文章'),
     'author'   => _t('%s 发布的文章')
 ), '', ' - '); ?><?php $this->options->title(); ?></title>
-<?php $this->header(); ?>
+<?php
+$headerRule = NULL;
+if ($this->is('single')) {
+    $headerFields = $this->fields;
+    if ($headerFields->visibility === 'login' && !$this->user->hasLogin()) $headerRule = 'description=';
+}
+$this->header($headerRule);
+?>
 <style>
   :root{
     --bg:#f2f2f2;--sidebar-bg:#f7f7f8;--card:#fff;
@@ -40,8 +47,31 @@
   }
   .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 16px;font-size:17px;font-weight:700;color:#111}
   .brand a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .brand-mark{width:26px;height:26px;border-radius:50%;background:#121212;display:grid;place-items:center;flex-shrink:0}
+  .brand-mark{width:26px;height:26px;border-radius:50%;background:#121212;display:grid;place-items:center;flex-shrink:0;overflow:hidden}
   .brand-mark svg{width:15px;height:15px;color:#fff}
+  .brand-mark img{width:100%;height:100%;object-fit:cover}
+  .owner-chip{position:relative;z-index:1;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .owner-chip img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fff}
+  .owner-chip strong{display:block;font-size:14px;color:#29292e}
+  .owner-chip small{display:block;margin-top:3px;font-size:11px;color:#85858c;line-height:1.5;max-width:150px}
+  .feed-form{padding:0 16px 14px}
+  .feed-form input[type=text],.feed-form textarea,.feed-form select{
+    width:100%;border:1px solid #e5e5e8;border-radius:8px;background:#fff;
+    padding:9px 11px;font-size:13px;outline:none;margin-bottom:8px;
+  }
+  .feed-form textarea{min-height:88px;resize:vertical;line-height:1.7}
+  .feed-form input:focus,.feed-form textarea:focus{border-color:#b9cffb}
+  .feed-form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .feed-form-row select{flex:1;min-width:120px;margin:0}
+  .feed-submit{height:34px;padding:0 18px;border:none;border-radius:17px;background:var(--blue);color:#fff;font-size:13px;cursor:pointer}
+  .feed-upload{position:relative;overflow:hidden;display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:17px;background:#f0f2f5;color:#555;font-size:12px;cursor:pointer}
+  .feed-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .feed-preview{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .feed-preview img,.feed-preview video{width:110px;height:82px;object-fit:cover;border-radius:8px;background:#eee}
+  .feed-message{font-size:12px;color:#777;width:100%}
+  .post-visibility{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;background:#fff6df;color:#9a6a16;font-size:11px;margin-left:6px}
+  .feed-locked{padding:22px 20px;color:#777;font-size:13px}
+  .feed-locked a{color:var(--blue)}
   .side-search{
     display:flex;align-items:center;gap:8px;height:34px;margin:0 4px 18px;
     padding:0 12px;border-radius:17px;background:#fff;border:1px solid #ebebec;
@@ -217,6 +247,7 @@
   }
   .post-content blockquote p{margin:0}
   .post-content img{border-radius:8px;margin:6px 0}
+  .post-content video{max-width:100%;border-radius:8px;margin:6px 0;background:#111}
   .post-content a{color:var(--blue);border-bottom:1px solid rgba(43,100,245,.25)}
   .post-content a:hover{border-bottom-color:var(--blue)}
   .post-content pre{
@@ -446,10 +477,8 @@
   <!-- 左侧栏 -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#fff"/><circle cx="12" cy="12" r="3.4" fill="#111"/></svg>
-      </div>
-      <a href="<?php $this->options->siteUrl(); ?>"><?php $this->options->title(); ?></a>
+      <div class="brand-mark"><img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="博主头像"></div>
+      <a href="<?php $this->options->siteUrl(); ?>"><?php echo htmlspecialchars((string)($this->options->ownerName ?: $this->options->title), ENT_QUOTES, 'UTF-8'); ?></a>
     </div>
 
     <form class="side-search" method="get" action="<?php $this->options->siteUrl(); ?>" role="search">
@@ -497,6 +526,10 @@
         <path d="M27 18l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#fff"/>
         <path d="M67 12c2 0 3 1 3 3 0 3-3 5-3 5s-3-2-3-5c0-2 1-3 3-3Z" fill="#ff9db5" opacity=".9"/>
       </svg>
+      <div class="owner-chip">
+        <img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="博主头像">
+        <div><strong><?php echo htmlspecialchars((string)($this->options->ownerName ?: $this->options->title), ENT_QUOTES, 'UTF-8'); ?></strong><small><?php echo htmlspecialchars((string)($this->options->ownerBio ?: $this->options->description), ENT_QUOTES, 'UTF-8'); ?></small></div>
+      </div>
       <?php if ($this->user->hasLogin()): ?>
         <h4>欢迎回来</h4>
         <p><?php $this->user->screenName(); ?><br>今天也别忘了记录生活</p>
@@ -587,3 +620,35 @@
 
       <div class="columns">
         <section class="feed-col">
+          <div class="publish">
+            <span class="publish-avatar">
+              <img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 64), ENT_QUOTES, 'UTF-8'); ?>" alt="">
+            </span>
+            <span class="publish-placeholder"><?php if ($this->user->hasLogin()): ?>分享你的新鲜事…<?php else: ?><a href="<?php $this->options->loginUrl(); ?>">登录</a> 后即可发布动态和参与评论<?php endif; ?></span>
+            <?php if ($this->user->pass('editor', true)): ?>
+            <span class="publish-tools"><a href="<?php $this->options->adminUrl('write-post.php'); ?>" title="后台撰写文章"><svg><use href="#i-edit"/></svg></a></span>
+            <?php endif; ?>
+          </div>
+          <?php if ($this->user->hasLogin()): ?>
+          <form class="feed-form" id="feedForm" method="post" action="<?php $this->options->siteUrl(); ?>" enctype="multipart/form-data">
+            <input type="hidden" name="qqchannel_feed" value="publish">
+            <input type="hidden" name="_qc" value="<?php echo qqchannel_feed_token(); ?>">
+            <input type="text" name="title" placeholder="标题（留空自动截取正文）" maxlength="120">
+            <textarea name="text" placeholder="说点什么… 支持 Markdown，图片和视频上传后会自动插入" required></textarea>
+            <div class="feed-preview" id="feedPreview"></div>
+            <div class="feed-form-row">
+              <select name="category" aria-label="选择分类">
+                <option value="0">选择分类</option>
+                <?php $this->widget('Widget_Metas_Category_List')->to($feedCats); ?>
+                <?php while ($feedCats->next()): ?><option value="<?php $feedCats->mid(); ?>"><?php $feedCats->name(); ?></option><?php endwhile; ?>
+              </select>
+              <select name="visibility" aria-label="可见范围">
+                <option value="public">所有人可见</option>
+                <option value="login">登录后可见</option>
+              </select>
+              <label class="feed-upload">图片 / 视频<input type="file" id="feedFile" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime"></label>
+              <button class="feed-submit" type="submit">发布动态</button>
+              <span class="feed-message" id="feedMessage"></span>
+            </div>
+          </form>
+          <?php endif; ?>

@@ -4,34 +4,13 @@
  *
  * @package QQChannel
  * @author Kimi
- * @version 1.0.0
+ * @version 1.1.0
  * @link https://typecho.org
  */
 
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 $this->need('header.php');
 ?>
-
-<!-- 发帖条 -->
-<div class="publish">
-  <div class="publish-avatar"><svg><use href="#i-penguin"/></svg></div>
-  <div class="publish-placeholder">
-    <?php if ($this->user->hasLogin()): ?>
-      <a href="<?php $this->options->adminUrl('write-post.php'); ?>">有什么新鲜事？写一篇新文章吧…</a>
-    <?php else: ?>
-      登录后即可参与评论和互动
-    <?php endif; ?>
-  </div>
-  <div class="publish-tools">
-    <a href="<?php $this->options->feedUrl(); ?>" title="RSS 订阅" target="_blank" rel="noopener"><svg><use href="#i-rss"/></svg></a>
-    <?php if ($this->user->hasLogin()): ?>
-      <a href="<?php $this->options->adminUrl('write-post.php'); ?>" title="写文章"><svg><use href="#i-edit"/></svg></a>
-    <?php else: ?>
-      <a href="<?php $this->options->loginUrl(); ?>" title="登录"><svg><use href="#i-users"/></svg></a>
-    <?php endif; ?>
-    <a href="#top" title="回到顶部"><svg><use href="#i-top"/></svg></a>
-  </div>
-</div>
 
 <!-- 分类标签 -->
 <nav class="tabs">
@@ -47,6 +26,8 @@ $this->need('header.php');
 <?php endif; ?>
 
 <?php while ($this->next()): ?>
+<?php $postFields = $this->fields; $postVisibility = $postFields->visibility ?: 'public'; ?>
+<?php if ($postVisibility === 'login' && !$this->user->hasLogin()) continue; ?>
 <article class="post">
   <div class="post-head">
     <img class="avatar" src="<?php echo qqchannel_avatar($this->author->mailHash, 48); ?>" alt="<?php $this->author(); ?>">
@@ -55,12 +36,13 @@ $this->need('header.php');
       <span>·</span>
       <time datetime="<?php $this->date('c'); ?>"><?php $this->date('Y-m-d'); ?></time>
       <span class="chip"><?php $this->category(' / '); ?></span>
+      <?php if ($postVisibility === 'login'): ?><span class="post-visibility">登录可见</span><?php endif; ?>
     </div>
   </div>
   <h2 class="post-title"><a href="<?php $this->permalink(); ?>"><?php $this->title(); ?></a></h2>
   <div class="post-body"><?php $this->excerpt(140, '…'); ?></div>
-  <?php if (!empty($this->fields->thumb)): ?>
-  <div class="post-media"><img src="<?php echo htmlspecialchars($this->fields->thumb, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php $this->title(); ?>" loading="lazy"></div>
+  <?php if ($postFields->thumb): ?>
+  <div class="post-media"><img src="<?php echo htmlspecialchars($postFields->thumb, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php $this->title(); ?>" loading="lazy"></div>
   <?php endif; ?>
   <div class="post-actions">
     <a class="act" href="<?php $this->permalink(); ?>#comments" title="评论">

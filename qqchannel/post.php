@@ -14,6 +14,10 @@ $this->need('header.php');
     </div>
   </div>
   <h1 class="single-title"><?php $this->title(); ?></h1>
+  <?php $postFields = $this->fields; $postVisibility = $postFields->visibility ?: 'public'; ?>
+  <?php if ($postVisibility === 'login' && !$this->user->hasLogin()): ?>
+  <div class="feed-locked">这条动态仅登录后可见，请先 <a href="<?php $this->options->loginUrl(); ?>">登录</a> 再查看正文和评论。</div>
+  <?php else: ?>
   <div class="post-content"><?php $this->content(); ?></div>
   <?php if ($this->tags): ?>
   <div class="post-tags">
@@ -30,4 +34,5 @@ $this->need('header.php');
 </nav>
 
 <?php $this->need('comments.php'); ?>
+<?php endif; ?>
 <?php $this->need('footer.php'); ?>
