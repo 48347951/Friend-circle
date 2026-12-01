@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>腾讯QQ｜腾讯频道</title>
+<style>
+  :root{
+    --bg:#f2f2f2;
+    --sidebar-bg:#f7f7f8;
+    --card:#ffffff;
+    --text:#1a1c1e;
+    --sub:rgba(60,60,67,.56);
+    --line:#ececec;
+    --blue:#2b64f5;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--text);font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input{font-family:inherit}
+  svg{display:block}
+  a{color:inherit;text-decoration:none}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#d4d4d7;border-radius:99px}
+  ::-webkit-scrollbar-thumb:hover{background:#c2c2c6}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app{display:flex;align-items:flex-start;min-height:100vh}
+
+  /* ---------------- 左侧栏 ---------------- */
+  .sidebar{
+    width:232px;flex-shrink:0;height:100vh;position:sticky;top:0;
+    background:var(--sidebar-bg);border-right:1px solid #efeff0;
+    display:flex;flex-direction:column;padding:16px 12px 14px;overflow-y:auto;
+  }
+  .brand{
+    display:flex;align-items:center;gap:9px;padding:4px 8px 16px;
+    font-size:17px;font-weight:700;letter-spacing:.5px;color:#111;
+  }
+  .brand-mark{
+    width:26px;height:26px;border-radius:50%;background:#121212;
+    display:grid;place-items:center;flex-shrink:0;
+  }
+  .brand-mark svg{width:15px;height:15px;color:#fff}
+  .side-search{
+    display:flex;align-items:center;gap:8px;height:34px;margin:0 4px 18px;
+    padding:0 12px;border-radius:17px;background:#fff;border:1px solid #ebebec;
+    color:#9a9aa0;font-size:13px;transition:.18s;
+  }
+  .side-search:focus-within{border-color:#d5d5d8;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .side-search svg{width:15px;height:15px;flex-shrink:0;color:#aaaab0}
+  .side-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;color:var(--text)}
+  .side-search input::placeholder{color:#9a9aa0}
+
+  .nav-title{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 10px 6px;font-size:12px;color:#8a8a8e;cursor:default;
+  }
+  .nav-title svg{width:12px;height:12px;color:#b0b0b4}
+  .nav-group{margin-bottom:6px}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;
+    border-radius:8px;color:#333;font-size:14px;cursor:pointer;
+    margin-bottom:2px;transition:background .15s,color .15s;
+  }
+  .nav-item:hover{background:#ececed}
+  .nav-item.active{background:#fff;font-weight:600;color:#1a1c1e;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .nav-item > svg{width:18px;height:18px;color:#5f5f66;flex-shrink:0}
+  .nav-item.active > svg{color:#1a1c1e}
+  .nav-avatar{
+    width:24px;height:24px;border-radius:50%;background:#fff;flex-shrink:0;
+    display:grid;place-items:center;box-shadow:inset 0 0 0 1px #ececee;
+  }
+  .nav-avatar svg{width:21px;height:21px}
+
+  .login-card{
+    position:relative;margin-top:auto;border-radius:12px;padding:14px 14px 12px;
+    background:linear-gradient(160deg,#fdf0f4 0%,#f2f4fd 55%,#e9f1ff 100%);
+    overflow:hidden;
+  }
+  .login-card h4{position:relative;z-index:1;font-size:14px;font-weight:600;margin-bottom:6px;color:#1a1c1e}
+  .login-card p{position:relative;z-index:1;font-size:11px;line-height:1.8;color:#8a8a8e;max-width:108px}
+  .login-art{
+    position:absolute;right:2px;top:20px;width:72px;height:72px;
+    pointer-events:none;
+  }
+  .login-btn{
+    position:relative;z-index:1;margin-top:10px;width:100%;height:34px;
+    border:none;border-radius:17px;background:var(--blue);color:#fff;
+    font-size:13px;font-weight:500;cursor:pointer;transition:background .15s;
+  }
+  .login-btn:hover{background:#1f56e0}
+
+  /* ---------------- 移动端顶栏 ---------------- */
+  .mobile-bar{
+    display:none;align-items:center;gap:10px;height:52px;padding:0 14px;
+    background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:30;
+  }
+  .mobile-bar .brand{padding:0;font-size:16px}
+  .mobile-bar .brand-mark{width:24px;height:24px}
+  .mobile-bar .spacer{margin-left:auto}
+  .mobile-bar button{
+    width:32px;height:32px;border:none;background:#f4f4f5;border-radius:50%;
+    display:grid;place-items:center;color:#555;cursor:pointer;
+  }
+  .mobile-bar button svg{width:16px;height:16px}
+
+  /* ---------------- 主区域 ---------------- */
+  .main{flex:1;min-width:0;padding:20px 24px 60px}
+  .content{max-width:1000px;margin:0 auto}
+
+  /* 频道头图 */
+  .banner{
+    position:relative;height:92px;border-radius:var(--radius);overflow:hidden;
+    background:linear-gradient(100deg,#d9c8bc,#e9d9cd 55%,#d3b9a8);
+  }
+  .banner-art{
+    position:absolute;right:0;top:0;height:100%;width:320px;
+    pointer-events:none;
+  }
+  .banner-shade{
+    position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(214,195,181,.99) 0%,rgba(214,195,181,.94) 30%,rgba(214,195,181,.45) 58%,rgba(214,195,181,.05) 82%,rgba(214,195,181,0) 100%);
+  }
+  .banner-inner{
+    position:relative;z-index:2;height:100%;display:flex;align-items:center;
+    gap:12px;padding:0 20px;
+  }
+  .guild-avatar{
+    width:48px;height:48px;border-radius:8px;background:#fff;flex-shrink:0;
+    display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.14);
+  }
+  .guild-avatar svg{width:38px;height:38px}
+  .guild-meta{min-width:0}
+  .guild-name{
+    display:flex;align-items:center;gap:7px;font-size:20px;font-weight:600;
+    color:#1a1c1e;letter-spacing:.2px;white-space:nowrap;
+  }
+  .official{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;color:#3a3a3e}
+  .official svg{width:12px;height:12px;color:var(--blue)}
+  .guild-members{
+    display:flex;align-items:center;gap:4px;margin-top:5px;
+    font-size:12px;font-weight:500;color:#4c4c52;
+  }
+  .guild-members svg{width:13px;height:13px;color:#4c4c52}
+  .join-pill{
+    margin-left:6px;height:28px;padding:0 14px;border-radius:14px;border:none;
+    background:rgba(255,255,255,.62);font-size:12px;font-weight:600;
+    color:#1a1c1e;cursor:pointer;white-space:nowrap;transition:.15s;
+  }
+  .join-pill:hover{background:#fff}
+  .join-pill.joined{background:rgba(255,255,255,.35);color:#6d6d72}
+  .share-btn{
+    margin-left:auto;width:32px;height:32px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.55);display:grid;place-items:center;
+    color:#222;cursor:pointer;transition:.15s;flex-shrink:0;
+  }
+  .share-btn:hover{background:#fff}
+  .share-btn svg{width:16px;height:16px}
+
+  /* 两栏 */
+  .columns{
+    display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:12px;
+    margin-top:12px;align-items:start;
+  }
+
+  /* 左侧信息流 */
+  .feed-col{background:var(--card);border-radius:var(--radius);overflow:hidden;min-width:0}
+  .publish{
+    display:flex;align-items:center;gap:10px;height:48px;margin:14px 16px 8px;
+    padding:0 12px;border:1px solid #ededee;border-radius:10px;background:#fafafa;
+  }
+  .publish-avatar{
+    width:26px;height:26px;border-radius:50%;background:#eef2fb;
+    display:grid;place-items:center;flex-shrink:0;
+  }
+  .publish-avatar svg{width:22px;height:22px}
+  .publish-placeholder{font-size:13px;color:#9a9aa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .publish-tools{margin-left:auto;display:flex;align-items:center;gap:14px;color:#a3a3a8;flex-shrink:0}
+  .publish-tools svg{width:19px;height:19px;cursor:pointer;transition:color .15s}
+  .publish-tools svg:hover{color:#555}
+
+  .tabs{
+    display:flex;align-items:center;gap:2px;padding:0 12px;
+    border-bottom:1px solid #f3f3f4;overflow-x:auto;scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex-shrink:0;padding:10px 12px 12px;font-size:15px;color:#5f5f66;
+    cursor:pointer;white-space:nowrap;transition:color .15s;user-select:none;
+  }
+  .tab:hover{color:#222}
+  .tab.active{color:#1a1c1e;font-weight:600}
+
+  .post{padding:16px 20px;border-bottom:1px solid #f4f4f5;animation:fade .35s ease both}
+  .post:last-child{border-bottom:none}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .post-head{display:flex;align-items:center;gap:8px}
+  .avatar{
+    width:24px;height:24px;border-radius:50%;flex-shrink:0;
+    display:grid;place-items:center;font-size:11px;font-weight:600;overflow:hidden;
+    background:#e9edf6;color:#5b6b8c;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .av-pink{background:#fdeef0;color:#c26a7c}
+  .av-green{background:#eef7f2;color:#5a9a7b}
+  .av-orange{background:#fff5e8;color:#b5854a}
+  .av-blue{background:#eaf4fb;color:#5a8fb8}
+  .av-purple{background:#f1edfb;color:#7d6bb0}
+  .post-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);min-width:0}
+  .post-meta .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .post-body{
+    margin-top:10px;font-size:14px;line-height:1.72;color:#222;
+    white-space:pre-line;word-break:break-word;
+  }
+  .post-media{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+  .post-media .art{
+    width:320px;max-width:100%;border-radius:8px;display:block;
+    border:1px solid #f0f0f1;background:#f7f7f8;
+  }
+  .chat-shot{
+    width:320px;max-width:100%;background:#f7f7f8;border:1px solid #ededee;
+    border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;
+  }
+  .chat-row{display:flex;align-items:center;gap:7px}
+  .chat-dot{width:8px;height:8px;border-radius:50%;background:#dcdce0;flex-shrink:0}
+  .chat-bubble{height:7px;border-radius:4px;background:#e3e3e7;flex-shrink:1}
+  .chat-time{margin-left:auto;font-size:7px;color:#b9b9be;flex-shrink:0}
+  .post-actions{display:flex;align-items:center;gap:28px;margin-top:12px;color:#8e8e93}
+  .act{
+    display:flex;align-items:center;gap:5px;padding:0;border:none;background:none;
+    color:inherit;font-size:12px;cursor:pointer;transition:color .15s;
+  }
+  .act svg{width:18px;height:18px}
+  .act:hover{color:#4a4a50}
+  .act.liked{color:#ff5c7a}
+  .act.liked svg{fill:rgba(255,92,122,.18);stroke:#ff5c7a}
+
+  /* 右侧栏 */
+  .right-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .panel{background:var(--card);border-radius:var(--radius);padding:14px}
+  .panel-title{font-size:15px;font-weight:600;color:#1a1c1e}
+  .notice-item{
+    padding:12px 0;border-top:1px solid #f2f2f3;font-size:13px;
+    line-height:1.65;color:#333;cursor:pointer;
+  }
+  .notice-item:first-of-type{border-top:none;padding-top:10px}
+  .notice-item:hover{color:#1a1c1e}
+  .notice-tag{color:#8a8a8e;font-size:12px}
+  .notice-sep{color:#d5d5d9;font-size:12px;margin:0 3px}
+  .live-panel{min-height:200px;display:flex;flex-direction:column}
+  .live-empty{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    color:#b0b0b5;font-size:12px;padding:60px 0;
+  }
+  .qr-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}
+  .qr{width:84px;height:84px;background:#fff;padding:6px;border-radius:6px;box-shadow:0 0 0 1px #f0f0f1}
+  .qr svg{width:100%;height:100%}
+  .qr-caption{font-size:12px;color:#8a8a8e}
+
+  /* ---------------- 响应式 ---------------- */
+  @media (max-width:1080px){
+    .columns{grid-template-columns:minmax(0,1fr)}
+    .right-col{display:none}
+  }
+  @media (max-width:860px){
+    .sidebar{display:none}
+    .mobile-bar{display:flex}
+    .main{padding:12px 12px 40px}
+    .banner{height:84px}
+    .banner-inner{padding:0 14px;gap:10px}
+    .guild-avatar{width:42px;height:42px;border-radius:7px}
+    .guild-avatar svg{width:34px;height:34px}
+    .guild-name{font-size:17px;gap:5px}
+    .guild-members{font-size:11px;margin-top:4px}
+    .join-pill{height:26px;padding:0 11px;font-size:11.5px;margin-left:2px}
+    .share-btn{width:28px;height:28px}
+    .banner-art{width:286px}
+    .publish{margin:12px 12px 6px;height:44px}
+    .tabs{padding:0 8px}
+    .tab{font-size:14px;padding:10px 10px 12px}
+    .post{padding:14px 14px}
+    .post-actions{gap:24px}
+  }
+  @media (max-width:520px){
+    body{font-size:13px}
+    .main{padding:10px 10px 36px}
+    .banner{height:78px;border-radius:7px}
+    .guild-avatar{width:38px;height:38px;border-radius:6px}
+    .guild-avatar svg{width:31px;height:31px}
+    .guild-name{font-size:16px}
+    .official{font-size:10px}
+    .official svg{width:10px;height:10px}
+    .join-pill{padding:0 10px;height:25px}
+    .share-btn{display:none}
+    .banner-art{width:236px;opacity:.92}
+    .publish-placeholder{font-size:12px}
+    .publish-tools{gap:10px}
+    .publish-tools svg{width:17px;height:17px}
+    .publish-tools svg:nth-of-type(4){display:none}
+    .tab{font-size:13.5px;padding:9px 9px 11px}
+    .post{padding:13px 12px}
+    .post-body{font-size:13.5px}
+    .post-media .art,.chat-shot{width:100%;max-width:300px}
+    .post-actions{gap:20px}
+  }
+  @media (max-width:380px){
+    .join-pill{display:none}
+    .guild-members{font-size:10.5px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 图标定义 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-penguin" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#e8ecf3"/>
+    <ellipse cx="32" cy="35" rx="19" ry="23" fill="#17191f"/>
+    <ellipse cx="32" cy="45" rx="12" ry="13" fill="#ffffff"/>
+    <ellipse cx="32" cy="26" rx="14.5" ry="11.5" fill="#ffffff"/>
+    <circle cx="26.5" cy="26" r="2.4" fill="#17191f"/>
+    <circle cx="37.5" cy="26" r="2.4" fill="#17191f"/>
+    <circle cx="27.3" cy="25.2" r="0.8" fill="#ffffff"/>
+    <circle cx="38.3" cy="25.2" r="0.8" fill="#ffffff"/>
+    <path d="M28.8 30.4q3.2-1.8 6.4 0-1.2 3.8-3.2 3.8t-3.2-3.8Z" fill="#f5a623"/>
+    <path d="M20.5 37.5q11.5 5.2 23 0l1.2 4.6q-12.7 5.8-25.4 0l1.2-4.6Z" fill="#2b64f5"/>
+    <path d="M43.5 40.2l4.2 9.2-3.8 1.6-3.3-9.2Z" fill="#2b64f5"/>
+    <path d="M18.8 50.5q-4 2.4-2.4 5.4 3 .9 5-2.7Z" fill="#f5a623"/>
+    <path d="M45.2 50.5q4 2.4 2.4 5.4-3 .9-5-2.7Z" fill="#f5a623"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <path d="M6 9a6 6 0 1 1 12 0c0 4 1.4 5.4 2 6H4c.6-.6 2-2 2-6Z"/><path d="M10 20a2 2 0 0 0 4 0"/>
+  </symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>
+  </symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12Z"/>
+  </symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 14.5l2 2 4-4"/>
+  </symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <path d="M4 10v4a2 2 0 0 0 2 2h2l9 4V4L8 8H6a2 2 0 0 0-2 2Z"/><path d="M20 9v6"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <path d="M14 5h5v5M19 5l-9 9"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>
+  </symbol>
+  <symbol id="i-like" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <path d="M12 20s-7-4.6-7-9.5A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.5C19 15.4 12 20 12 20Z"/>
+  </symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12Z"/>
+  </symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 13.6a5.5 5.5 0 0 1 3 5.4"/>
+  </symbol>
+  <symbol id="i-emoji" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>
+  </symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 4 4 2-2 3 3"/>
+  </symbol>
+  <symbol id="i-at" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.5 7.1"/>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z"/>
+  </symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m21 3-9.5 9.5M21 3l-6 18-3.5-8.5L3 9l18-6Z"/>
+  </symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.5 15 4l3-.1 1.5 2.6 2.5 1.7-.7 3 .7 3-2.5 1.7L18 20.1l-3-.1-3 1.5-3-1.5-3 .1-1.5-2.6L2.2 15l.7-3-.7-3 2.5-1.7L6.2 4.3H9l3-1.8Z"/>
+    <path d="m8.4 12.1 2.3 2.3 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<header class="mobile-bar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8" fill="#fff"/><circle cx="12" cy="12" r="3.4" fill="#111"/></svg>
+    </div>
+    <span>腾讯频道</span>
+  </div>
+  <span class="spacer"></span>
+  <button aria-label="搜索"><svg><use href="#i-search"/></svg></button>
+</header>
+
+<div class="app">
+  <!-- 左侧栏 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8" fill="#fff"/><circle cx="12" cy="12" r="3.4" fill="#111"/></svg>
+      </div>
+      <span>腾讯频道</span>
+    </div>
+
+    <div class="side-search">
+      <svg><use href="#i-search"/></svg>
+      <input id="searchInput" type="text" placeholder="全站搜索" aria-label="全站搜索">
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title"><span>主页导航</span><svg><use href="#i-chevron"/></svg></div>
+      <div class="nav-item">
+        <svg><use href="#i-compass"/></svg>
+        探索发现
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title"><span>未加入的频道</span><svg><use href="#i-chevron"/></svg></div>
+      <div class="nav-item active">
+        <span class="nav-avatar"><svg><use href="#i-penguin"/></svg></span>
+        腾讯QQ
+      </div>
+      <div class="nav-item">
+        <svg><use href="#i-bell"/></svg>
+        重要通知
+      </div>
+      <div class="nav-item">
+        <svg><use href="#i-smile"/></svg>
+        欢迎萌新
+      </div>
+      <div class="nav-item">
+        <svg><use href="#i-chat"/></svg>
+        闲聊大厅
+      </div>
+      <div class="nav-item">
+        <svg><use href="#i-calendar"/></svg>
+        签到打卡区
+      </div>
+      <div class="nav-item">
+        <svg><use href="#i-megaphone"/></svg>
+        反馈建议
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h4>登录之后可以</h4>
+      <p>查看你的频道动态<br>创建你的频道<br>参与互动交流</p>
+      <svg class="login-art" viewBox="0 0 80 80" aria-hidden="true">
+        <defs>
+          <linearGradient id="boxGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7fa8ff"/><stop offset="1" stop-color="#3b6df0"/>
+          </linearGradient>
+          <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b3cbff"/><stop offset="1" stop-color="#6d95f6"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="40" cy="70" rx="23" ry="3.5" fill="#cbb7d6" opacity=".35"/>
+        <path d="M18 46h44l-5 21H23Z" fill="url(#boxGrad)"/>
+        <path d="M18 46h44v5H18Z" fill="#2f5cd8" opacity=".45"/>
+        <path d="M22 44 50 30l14 7-28 13Z" fill="url(#lidGrad)"/>
+        <path d="M50 30l6-6 12 5-4 8Z" fill="#c6d9ff"/>
+        <path d="M24 44q-5-9 2-12 6-2 8 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="57" cy="22" r="2" fill="#ffd76e"/>
+        <path d="M63 32l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#ffd76e"/>
+        <path d="M27 18l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#fff"/>
+        <path d="M67 12c2 0 3 1 3 3 0 3-3 5-3 5s-3-2-3-5c0-2 1-3 3-3Z" fill="#ff9db5" opacity=".9"/>
+      </svg>
+      <button class="login-btn">登录</button>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <div class="content">
+
+      <!-- 频道头部 -->
+      <header class="banner">
+        <svg class="banner-art" viewBox="0 0 320 92" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c98f61"/><stop offset="1" stop-color="#9a6238"/>
+            </linearGradient>
+          </defs>
+          <g fill="#fff">
+            <circle cx="28" cy="22" r="14" opacity=".16"/>
+            <circle cx="64" cy="66" r="9" opacity=".12"/>
+            <circle cx="104" cy="14" r="6" opacity=".18"/>
+            <circle cx="150" cy="70" r="5" opacity=".13"/>
+            <circle cx="268" cy="18" r="11" opacity=".15"/>
+            <circle cx="298" cy="58" r="7" opacity=".12"/>
+            <circle cx="232" cy="8" r="5" opacity=".2"/>
+          </g>
+          <rect x="0" y="78" width="320" height="14" fill="#b99b83" opacity=".28"/>
+
+          <!-- 小黄鸭 -->
+          <ellipse cx="128" cy="77" rx="15" ry="3.6" fill="#b99b83" opacity=".25"/>
+          <ellipse cx="129" cy="67" rx="13" ry="9" fill="#f6c945"/>
+          <circle cx="121" cy="56.5" r="8.6" fill="#f9d45e"/>
+          <path d="M114.5 56q-5.5-1-6.5 2.4 4.4 2.2 6.5 0Z" fill="#f19a3e"/>
+          <circle cx="122.5" cy="54" r="1.3" fill="#3a2a14"/>
+          <path d="M123 62q5 3 9 1" stroke="#e8b52f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+
+          <!-- 企鹅公仔 -->
+          <ellipse cx="198" cy="81" rx="27" ry="4.4" fill="#b0927b" opacity=".3"/>
+          <ellipse cx="174" cy="58" rx="6.5" ry="12" fill="#2e2f36" transform="rotate(22 174 58)"/>
+          <ellipse cx="220" cy="57" rx="6" ry="11" fill="#2e2f36" transform="rotate(-22 220 57)"/>
+          <ellipse cx="198" cy="54" rx="27" ry="27" fill="#33343b"/>
+          <ellipse cx="198" cy="61" rx="17" ry="16" fill="#f7f1e8"/>
+          <ellipse cx="189" cy="81" rx="6.4" ry="3" fill="#f5a623"/>
+          <ellipse cx="207" cy="81" rx="6.4" ry="3" fill="#f5a623"/>
+          <ellipse cx="198" cy="34" rx="15" ry="11" fill="#fffaf2"/>
+          <circle cx="192" cy="34" r="1.8" fill="#2b2c32"/>
+          <circle cx="204" cy="34" r="1.8" fill="#2b2c32"/>
+          <circle cx="192.6" cy="33.4" r="0.6" fill="#fff"/>
+          <circle cx="204.6" cy="33.4" r="0.6" fill="#fff"/>
+          <path d="M195 38.5q3-1.4 6 0-1 3.4-3 3.4t-3-3.4Z" fill="#f5a623"/>
+          <circle cx="187" cy="39.5" r="2.6" fill="#f3b8b8" opacity=".75"/>
+          <circle cx="209" cy="39.5" r="2.6" fill="#f3b8b8" opacity=".75"/>
+          <path d="M180.5 44q17.5 5.6 35 0l1.3 4.6q-18.8 6.2-37.6 0Z" fill="#4f7df3"/>
+          <path d="M182.5 47.5l-4.5 10.5 4.8 1.7 3.6-10.2Z" fill="#4f7df3"/>
+
+          <!-- 奶茶 -->
+          <rect x="222" y="47" width="20" height="4" rx="2" fill="#efe2d0"/>
+          <path d="M223 51h20l-2.8 25.5q-7.2 2.6-14.4 0Z" fill="#f8efdf"/>
+          <path d="M225.4 62h15.2l-2.2 13.6q-5.4 2-10.8 0Z" fill="url(#teaGrad)"/>
+          <circle cx="229" cy="71" r="1.7" fill="#7a4e2c"/>
+          <circle cx="233" cy="74" r="1.6" fill="#7a4e2c"/>
+          <circle cx="235.5" cy="68.5" r="1.4" fill="#7a4e2c"/>
+          <path d="M233 47l5-11" stroke="#e8894a" stroke-width="3" stroke-linecap="round"/>
+
+          <g fill="#fff">
+            <path d="M158 18l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6Z" opacity=".8"/>
+            <path d="M250 12l1.3 3.5 3.5 1.3-3.5 1.3-1.3 3.5-1.3-3.5-3.5-1.3 3.5-1.3Z" opacity=".75"/>
+            <path d="M118 36l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1Z" opacity=".6"/>
+          </g>
+        </svg>
+        <div class="banner-shade"></div>
+        <div class="banner-inner">
+          <div class="guild-avatar"><svg><use href="#i-penguin"/></svg></div>
+          <div class="guild-meta">
+            <div class="guild-name">
+              腾讯QQ
+              <span class="official"><svg><use href="#i-verified"/></svg>官方</span>
+            </div>
+            <div class="guild-members">
+              <svg><use href="#i-users"/></svg>
+              <b id="memberCount">35.28万</b> 成员
+            </div>
+          </div>
+          <button class="join-pill" id="joinBtn">加入频道</button>
+          <button class="share-btn" aria-label="分享"><svg><use href="#i-share"/></svg></button>
+        </div>
+      </header>
+
+      <div class="columns">
+        <!-- 信息流 -->
+        <section class="feed-col">
+          <div class="publish">
+            <div class="publish-avatar"><svg><use href="#i-penguin"/></svg></div>
+            <div class="publish-placeholder">登录后加入频道即可发帖</div>
+            <div class="publish-tools">
+              <svg><use href="#i-emoji"/></svg>
+              <svg><use href="#i-image"/></svg>
+              <svg><use href="#i-at"/></svg>
+              <svg><use href="#i-folder"/></svg>
+              <svg><use href="#i-send"/></svg>
+            </div>
+          </div>
+
+          <nav class="tabs" id="tabs">
+            <div class="tab" data-filter="all">全部</div>
+            <div class="tab active" data-filter="hot">热门</div>
+            <div class="tab" data-filter="企鹅动态区">企鹅动态区</div>
+            <div class="tab" data-filter="活动专区">活动专区</div>
+            <div class="tab" data-filter="账号讨论区">账号讨论区</div>
+            <div class="tab" data-filter="功能讨论区">功能讨论区</div>
+            <div class="tab" data-filter="反诈讨论区">反诈讨论区</div>
+          </nav>
+
+          <article class="post" data-cat="反诈讨论区">
+            <div class="post-head">
+              <div class="avatar av-blue">S</div>
+              <div class="post-meta"><span class="name">SDY</span><span>·</span><span>11-13</span></div>
+            </div>
+            <div class="post-body">被开户了怎么办？那个人天天给我短信轰炸，现在都知道我爸的名字了，而且。他还把我 vivo 账号给盗了，现在我把那个 vivo 账号给冻结了，不然的话，他一直给我改密码。</div>
+            <div class="post-media">
+              <div class="chat-shot" aria-label="帖子图片">
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:62%"></span><span class="chat-time">20:07</span></div>
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:48%"></span><span class="chat-time">20:07</span></div>
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:74%"></span><span class="chat-time">20:08</span></div>
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:55%"></span><span class="chat-time">20:08</span></div>
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:68%"></span><span class="chat-time">20:07</span></div>
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:42%"></span><span class="chat-time">20:07</span></div>
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:71%"></span><span class="chat-time">20:08</span></div>
+                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:52%"></span><span class="chat-time">20:09</span></div>
+              </div>
+            </div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">4</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>39</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>5</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="企鹅动态区">
+            <div class="post-head">
+              <div class="avatar av-pink">数</div>
+              <div class="post-meta"><span class="name">数学好想你</span><span>·</span><span>5 分钟前</span></div>
+            </div>
+            <div class="post-body">也没有带属性的女生</div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">23</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>5</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>1</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="企鹅动态区">
+            <div class="post-head">
+              <div class="avatar av-green">等</div>
+              <div class="post-meta"><span class="name">等你</span><span>·</span><span>12 分钟前</span></div>
+            </div>
+            <div class="post-body">。小花仙好的呢</div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">8</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>3</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="活动专区">
+            <div class="post-head">
+              <div class="avatar av-orange">大</div>
+              <div class="post-meta"><span class="name">大越</span><span>·</span><span>28 分钟前</span></div>
+            </div>
+            <div class="post-body">分享图片</div>
+            <div class="post-media">
+              <svg class="art" viewBox="0 0 320 180" role="img" aria-label="星空夜景">
+                <defs>
+                  <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#101f3f"/><stop offset=".6" stop-color="#28496f"/><stop offset="1" stop-color="#7193b6"/>
+                  </linearGradient>
+                </defs>
+                <rect width="320" height="180" fill="url(#nightSky)"/>
+                <circle cx="248" cy="46" r="15" fill="#f6e9c9"/>
+                <circle cx="248" cy="46" r="26" fill="#f6e9c9" opacity=".1"/>
+                <g fill="#fff">
+                  <circle cx="34" cy="28" r="1.4" opacity=".9"/><circle cx="70" cy="52" r="1" opacity=".7"/>
+                  <circle cx="104" cy="22" r="1.2" opacity=".8"/><circle cx="140" cy="46" r="1" opacity=".6"/>
+                  <circle cx="182" cy="24" r="1.5" opacity=".85"/><circle cx="212" cy="64" r="1" opacity=".6"/>
+                  <circle cx="284" cy="24" r="1.2" opacity=".75"/><circle cx="300" cy="62" r="1" opacity=".55"/>
+                  <circle cx="56" cy="82" r="1" opacity=".5"/><circle cx="164" cy="74" r="1.2" opacity=".55"/>
+                </g>
+                <path d="M0 130 40 96l34 24 36-36 40 38 38-28 38 30 36-24 38 26 20-14v48H0Z" fill="#172c4d"/>
+                <path d="M0 146 36 120l34 20 38-24 40 26 42-24 40 24 38-20 38 22 14-8v44H0Z" fill="#1c3356"/>
+                <rect y="150" width="320" height="30" fill="#152745"/>
+                <ellipse cx="248" cy="157" rx="16" ry="4" fill="#f6e9c9" opacity=".18"/>
+                <ellipse cx="248" cy="166" rx="22" ry="4" fill="#f6e9c9" opacity=".1"/>
+                <g stroke="#f6e9c9" stroke-width="1" opacity=".14">
+                  <path d="M0 160h320M0 172h320"/>
+                </g>
+              </svg>
+            </div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">56</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>12</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>3</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="企鹅动态区">
+            <div class="post-head">
+              <div class="avatar av-blue">冰</div>
+              <div class="post-meta"><span class="name">冰岛</span><span>·</span><span>45 分钟前</span></div>
+            </div>
+            <div class="post-body">离原上草，一岁一枯荣。野火烧不尽，春风吹又生</div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">12</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>2</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="功能讨论区">
+            <div class="post-head">
+              <div class="avatar av-purple">一</div>
+              <div class="post-meta"><span class="name">一直陪着你</span><span>·</span><span>1 小时前</span></div>
+            </div>
+            <div class="post-body">要买哪一种耳机比较好用 不怎么耗电快的</div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">4</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>6</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>1</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="企鹅动态区">
+            <div class="post-head">
+              <div class="avatar av-pink">浅</div>
+              <div class="post-meta"><span class="name">浅笑心柔❤</span><span>·</span><span>1 小时前</span></div>
+            </div>
+            <div class="post-body">出来吹吹海风</div>
+            <div class="post-media">
+              <svg class="art" viewBox="0 0 320 180" role="img" aria-label="海边风景">
+                <defs>
+                  <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#9fd2f2"/><stop offset="1" stop-color="#e9f5fc"/>
+                  </linearGradient>
+                  <linearGradient id="seaWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#2f93d6"/><stop offset="1" stop-color="#7cc6ec"/>
+                  </linearGradient>
+                </defs>
+                <rect width="320" height="180" fill="url(#seaSky)"/>
+                <circle cx="246" cy="42" r="20" fill="#ffe28f"/>
+                <circle cx="246" cy="42" r="31" fill="#ffe28f" opacity=".22"/>
+                <rect y="98" width="320" height="82" fill="url(#seaWater)"/>
+                <g stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round" fill="none">
+                  <path d="M24 116q12-6 24 0t24 0"/><path d="M118 132q12-6 24 0t24 0"/>
+                  <path d="M30 148q12-6 24 0t24 0"/><path d="M210 120q10-5 20 0t20 0"/>
+                </g>
+                <path d="M0 158q40-8 80 0t80 0 80 0 80 0v22H0Z" fill="#f1dfc2"/>
+                <path d="M0 168q40-7 80 0t80 0 80 0 80 0v12H0Z" fill="#efd9b6"/>
+                <path d="M268 158c-2-26 0-44 6-58" stroke="#7a583c" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <g fill="#2f7d52">
+                  <path d="M274 100c-14-8-28-8-38-2 12 2 24 6 34 12Z"/>
+                  <path d="M274 100c12-12 26-14 36-10-10 4-20 10-28 18Z"/>
+                  <path d="M274 100c-4-14 0-26 8-34 2 12 2 24-2 34Z"/>
+                  <path d="M274 100c10-2 20 2 26 10-10-2-20-2-28-2Z"/>
+                  <path d="M274 100c-12 2-20 8-24 16 10-4 18-8 26-8Z"/>
+                </g>
+                <circle cx="276" cy="104" r="4" fill="#8a5f3a"/>
+              </svg>
+            </div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">31</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>8</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>2</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="功能讨论区">
+            <div class="post-head">
+              <div class="avatar av-blue">朽</div>
+              <div class="post-meta"><span class="name">朽千手</span><span>·</span><span>2 小时前</span></div>
+            </div>
+            <div class="post-body">这个咋这么好玩，我之前都没发现 听说在这里可以看到别人发的小说（我本来是冲着小说去的，结果发现这个这么好玩，玩了半天才想起来正事）</div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">17</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>4</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>1</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="企鹅动态区">
+            <div class="post-head">
+              <div class="avatar av-orange">虎</div>
+              <div class="post-meta"><span class="name">虎啸狮吼</span><span>·</span><span>2 小时前</span></div>
+            </div>
+            <div class="post-body">分享图片</div>
+            <div class="post-media">
+              <svg class="art" viewBox="0 0 320 180" role="img" aria-label="企鹅玩偶">
+                <defs>
+                  <linearGradient id="warmBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f7e9da"/><stop offset="1" stop-color="#e8cfba"/>
+                  </linearGradient>
+                  <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#c99f79"/><stop offset="1" stop-color="#a97c57"/>
+                  </linearGradient>
+                </defs>
+                <rect width="320" height="180" fill="url(#warmBg)"/>
+                <circle cx="60" cy="40" r="26" fill="#fff" opacity=".25"/>
+                <circle cx="260" cy="30" r="18" fill="#fff" opacity=".2"/>
+                <circle cx="100" cy="20" r="10" fill="#fff" opacity=".25"/>
+                <rect y="144" width="320" height="36" fill="url(#deskGrad)"/>
+                <ellipse cx="160" cy="146" rx="52" ry="7" fill="#8a5f3f" opacity=".3"/>
+                <ellipse cx="130" cy="130" rx="6" ry="13" fill="#2b2c33" transform="rotate(20 130 130)"/>
+                <ellipse cx="190" cy="129" rx="6" ry="12" fill="#2b2c33" transform="rotate(-20 190 129)"/>
+                <ellipse cx="160" cy="118" rx="37" ry="34" fill="#33343b"/>
+                <ellipse cx="160" cy="126" rx="23" ry="21" fill="#f7f1e8"/>
+                <ellipse cx="147" cy="147" rx="9" ry="4" fill="#f5a623"/>
+                <ellipse cx="173" cy="147" rx="9" ry="4" fill="#f5a623"/>
+                <ellipse cx="160" cy="90" rx="21" ry="16" fill="#fffaf2"/>
+                <circle cx="152" cy="90" r="2.5" fill="#2b2c32"/>
+                <circle cx="168" cy="90" r="2.5" fill="#2b2c32"/>
+                <circle cx="152.9" cy="89.2" r=".8" fill="#fff"/>
+                <circle cx="168.9" cy="89.2" r=".8" fill="#fff"/>
+                <path d="M156 96q4-2 8 0-1.4 4.4-4 4.4T156 96Z" fill="#f5a623"/>
+                <circle cx="146" cy="97" r="3.4" fill="#f3b8b8" opacity=".7"/>
+                <circle cx="174" cy="97" r="3.4" fill="#f3b8b8" opacity=".7"/>
+                <path d="M137 102q23 7 46 0l1.6 6q-24.6 8-49.2 0Z" fill="#2b64f5"/>
+                <path d="M139 106l-5 13 6 2.5 4.5-13Z" fill="#2b64f5"/>
+                <g>
+                  <rect x="236" y="118" width="30" height="26" rx="3" fill="#e7d7c3"/>
+                  <path d="M241 92q4-18 10-26" stroke="#4c7a4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <path d="M246 84q-10-2-14 4 8 4 16 2" fill="#5d9a60"/>
+                  <path d="M249 76q8-8 16-6-4 8-14 12" fill="#6aa86c"/>
+                </g>
+              </svg>
+            </div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">42</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>10</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>4</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="反诈讨论区">
+            <div class="post-head">
+              <div class="avatar av-orange">心</div>
+              <div class="post-meta"><span class="name">心灵手巧</span><span>·</span><span>3 小时前</span></div>
+            </div>
+            <div class="post-body">家人们，洁身自好，守住身心清净；不看不传不良内容，不越道德底线。自尊自爱，家庭和睦，福气自来。清白做人，平安顺遂。</div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">9</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>3</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
+            </div>
+          </article>
+
+          <article class="post" data-cat="账号讨论区">
+            <div class="post-head">
+              <div class="avatar av-green">H</div>
+              <div class="post-meta"><span class="name">Heliotrope</span><span>·</span><span>4 小时前</span></div>
+            </div>
+            <div class="post-body">问问</div>
+            <div class="post-actions">
+              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">2</span></button>
+              <button class="act"><svg><use href="#i-comment"/></svg><span>1</span></button>
+              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
+            </div>
+          </article>
+        </section>
+
+        <!-- 右侧栏 -->
+        <aside class="right-col">
+          <section class="panel">
+            <div class="panel-title">公告</div>
+            <div class="notice-item">
+              <span class="notice-tag">公告</span><span class="notice-sep">|</span>前方注意⚠腾讯QQ频道官方QQ号为【1182192872】，以官方认证为准，谨防冒充。
+            </div>
+            <div class="notice-item">
+              <span class="notice-tag">公告</span><span class="notice-sep">|</span>腾讯QQ官方频道规则
+            </div>
+          </section>
+
+          <section class="panel live-panel">
+            <div class="panel-title">直播</div>
+            <div class="live-empty">暂无直播</div>
+          </section>
+
+          <div class="qr-wrap">
+            <div class="qr"><svg id="qrSvg" viewBox="0 0 21 21"></svg></div>
+            <div class="qr-caption">手机扫码分享</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  /* 左侧频道选中 */
+  document.querySelectorAll('.nav-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('.nav-item').forEach(function (i) { i.classList.remove('active'); });
+      item.classList.add('active');
+    });
+  });
+
+  /* 标签筛选 + 搜索过滤 */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var posts = Array.prototype.slice.call(document.querySelectorAll('.post'));
+  var keyword = document.getElementById('searchInput');
+  var currentFilter = 'hot';
+
+  function applyFilter() {
+    var q = (keyword.value || '').trim().toLowerCase();
+    posts.forEach(function (post) {
+      var cat = post.getAttribute('data-cat') || '';
+      var matchTab = currentFilter === 'all' || currentFilter === 'hot' || cat === currentFilter;
+      var matchText = !q || post.textContent.toLowerCase().indexOf(q) > -1;
+      post.style.display = (matchTab && matchText) ? '' : 'none';
+    });
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      currentFilter = tab.getAttribute('data-filter');
+      applyFilter();
+    });
+  });
+  keyword.addEventListener('input', applyFilter);
+
+  /* 点赞 */
+  document.querySelectorAll('.act.like').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var cnt = btn.querySelector('.cnt');
+      var liked = btn.classList.toggle('liked');
+      cnt.textContent = parseInt(cnt.textContent, 10) + (liked ? 1 : -1);
+    });
+  });
+
+  /* 加入频道 */
+  var joinBtn = document.getElementById('joinBtn');
+  var memberCount = document.getElementById('memberCount');
+  joinBtn.addEventListener('click', function () {
+    var joined = joinBtn.classList.toggle('joined');
+    joinBtn.textContent = joined ? '已加入' : '加入频道';
+    memberCount.textContent = joined ? '35.29万' : '35.28万';
+  });
+
+  /* 生成二维码图案 */
+  (function () {
+    var svg = document.getElementById('qrSvg');
+    var N = 21;
+    var finders = [[0, 0], [N - 7, 0], [0, N - 7]];
+    var seed = 42;
+    function rand() {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    }
+    function finderVal(x, y) {
+      for (var i = 0; i < finders.length; i++) {
+        var fx = finders[i][0], fy = finders[i][1];
+        if (x >= fx && x < fx + 7 && y >= fy && y < fy + 7) {
+          var dx = x - fx, dy = y - fy;
+          var ring = dx === 0 || dy === 0 || dx === 6 || dy === 6;
+          var core = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+          return ring || core;
+        }
+      }
+      return null;
+    }
+    var out = '';
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        var f = finderVal(x, y);
+        var on = f === null ? rand() > 0.52 : f;
+        if (on) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#1a1c1e"/>';
+      }
+    }
+    svg.innerHTML = out;
+  })();
+</script>
+</body>
+</html>
