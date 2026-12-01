@@ -54,20 +54,29 @@ $this->header($headerRule);
   .owner-chip img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fff}
   .owner-chip strong{display:block;font-size:14px;color:#29292e}
   .owner-chip small{display:block;margin-top:3px;font-size:11px;color:#85858c;line-height:1.5;max-width:150px}
-  .feed-form{padding:0 16px 14px}
-  .feed-form input[type=text],.feed-form textarea,.feed-form select{
-    width:100%;border:1px solid #e5e5e8;border-radius:8px;background:#fff;
-    padding:9px 11px;font-size:13px;outline:none;margin-bottom:8px;
-  }
-  .feed-form textarea{min-height:88px;resize:vertical;line-height:1.7}
-  .feed-form input:focus,.feed-form textarea:focus{border-color:#b9cffb}
-  .feed-form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .feed-form{padding:0 16px 16px}
+  .feed-form .feed-title,.feed-form select{border:1px solid #e5e5e8;border-radius:8px;background:#fff;padding:9px 11px;font-size:13px;outline:none}
+  .feed-form .feed-title{width:100%;margin-bottom:8px;transition:border-color .15s,box-shadow .15s}
+  .feed-form .feed-title:focus,.feed-form select:focus{border-color:#9bb8f7;box-shadow:0 0 0 3px rgba(43,100,245,.08)}
+  .feed-form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
   .feed-form-row select{flex:1;min-width:120px;margin:0}
-  .feed-submit{height:34px;padding:0 18px;border:none;border-radius:17px;background:var(--blue);color:#fff;font-size:13px;cursor:pointer}
-  .feed-upload{position:relative;overflow:hidden;display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:17px;background:#f0f2f5;color:#555;font-size:12px;cursor:pointer}
-  .feed-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
-  .feed-preview{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-  .feed-preview img,.feed-preview video{width:110px;height:82px;object-fit:cover;border-radius:8px;background:#eee}
+  .feed-submit{height:36px;padding:0 20px;border:none;border-radius:18px;background:var(--blue);color:#fff;font-size:13px;cursor:pointer;transition:.15s}
+  .feed-submit:hover{background:#1f56e0}.feed-submit:disabled{opacity:.55;cursor:wait}
+  .editor-shell{overflow:hidden;border:1px solid #e3e6ec;border-radius:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+  .editor-shell:focus-within{border-color:#9bb8f7;box-shadow:0 0 0 3px rgba(43,100,245,.08)}
+  .editor-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:6px;border-bottom:1px solid #eceef2;background:#f8f9fb}
+  .editor-toolbar button,.editor-upload{display:inline-flex;align-items:center;justify-content:center;min-width:29px;height:29px;padding:0 7px;border:none;border-radius:5px;background:transparent;color:#5f6673;font-size:12px;cursor:pointer;transition:.15s}
+  .editor-toolbar button:hover,.editor-upload:hover{background:#e9eef8;color:#2b64f5}
+  .editor-toolbar b{font-size:14px}.editor-toolbar i,.editor-toolbar u,.editor-toolbar s{font-size:14px}
+  .editor-separator{width:1px;height:18px;margin:0 3px;background:#dfe3e9}.editor-spacer{flex:1}
+  .editor-upload{position:relative;overflow:hidden;background:#edf2fc;color:#466598}.editor-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .rich-editor{min-height:122px;max-height:420px;overflow-y:auto;padding:13px 14px;font-size:14px;line-height:1.75;color:#272a30;outline:none;word-break:break-word}
+  .rich-editor:empty::before{content:attr(data-placeholder);color:#a2a7b1;pointer-events:none}
+  .rich-editor p{margin:0 0 8px}.rich-editor ul,.rich-editor ol{margin:6px 0 8px 22px}
+  .rich-editor blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #9bb8f7;background:#f5f7fb;color:#616875}
+  .rich-editor a{color:#2b64f5}.rich-editor img{display:block;max-width:220px;max-height:180px;margin:7px 0;border-radius:7px;object-fit:cover}
+  .rich-editor video{display:block;max-width:100%;width:320px;max-height:220px;margin:7px 0;border-radius:7px;background:#111}
+  .feed-message{font-size:12px;color:#777;width:100%}
   .feed-message{font-size:12px;color:#777;width:100%}
   .post-visibility{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;background:#fff6df;color:#9a6a16;font-size:11px;margin-left:6px}
   .feed-locked{padding:22px 20px;color:#777;font-size:13px}
@@ -133,43 +142,6 @@ $this->header($headerRule);
   .main{flex:1;min-width:0;padding:20px 24px 60px}
   .content{max-width:1000px;margin:0 auto}
 
-  /* 频道横幅 */
-  .banner{
-    position:relative;height:92px;border-radius:var(--radius);overflow:hidden;
-    background:linear-gradient(100deg,#d9c8bc,#e9d9cd 55%,#d3b9a8);
-  }
-  .banner-art{position:absolute;right:0;top:0;height:100%;width:320px;pointer-events:none}
-  .banner-shade{
-    position:absolute;inset:0;
-    background:linear-gradient(90deg,rgba(214,195,181,.99) 0%,rgba(214,195,181,.94) 30%,rgba(214,195,181,.45) 58%,rgba(214,195,181,.05) 82%,rgba(214,195,181,0) 100%);
-  }
-  .banner-inner{position:relative;z-index:2;height:100%;display:flex;align-items:center;gap:12px;padding:0 20px}
-  .guild-avatar{
-    width:48px;height:48px;border-radius:8px;background:#fff;flex-shrink:0;
-    display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.14);
-  }
-  .guild-avatar svg{width:38px;height:38px}
-  .guild-meta{min-width:0}
-  .guild-name{display:flex;align-items:center;gap:7px;font-size:20px;font-weight:600;color:#1a1c1e;white-space:nowrap}
-  .official{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;color:#3a3a3e}
-  .official svg{width:12px;height:12px;color:var(--blue)}
-  .guild-members{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:12px;color:#4c4c52;font-weight:500}
-  .guild-members svg{width:13px;height:13px;flex-shrink:0}
-  .guild-members .slogan{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
-  .guild-members .sep{opacity:.45;margin:0 2px}
-  .join-pill{
-    margin-left:6px;display:inline-flex;align-items:center;height:28px;padding:0 14px;
-    border-radius:14px;border:none;background:rgba(255,255,255,.62);font-size:12px;
-    font-weight:600;color:#1a1c1e;cursor:pointer;white-space:nowrap;transition:.15s;
-  }
-  .join-pill:hover{background:#fff}
-  .share-btn{
-    margin-left:auto;width:32px;height:32px;border-radius:50%;border:none;
-    background:rgba(255,255,255,.55);display:grid;place-items:center;color:#222;cursor:pointer;transition:.15s;flex-shrink:0;
-  }
-  .share-btn:hover{background:#fff}
-  .share-btn svg{width:16px;height:16px}
-
   /* 两栏 */
   .columns{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:12px;margin-top:12px;align-items:start}
   .feed-col{background:var(--card);border-radius:var(--radius);overflow:hidden;min-width:0}
@@ -196,29 +168,58 @@ $this->header($headerRule);
   .tab:hover{color:#222}
   .tab.active{color:#1a1c1e;font-weight:600}
 
-  /* 文章卡片 */
+  /* 朋友圈动态卡片 */
   .post{padding:16px 20px;border-bottom:1px solid #f4f4f5}
   .post:last-child{border-bottom:none}
   .post-head{display:flex;align-items:center;gap:8px}
-  .avatar{width:24px;height:24px;border-radius:50%;flex-shrink:0;overflow:hidden;background:#e9edf6;display:block}
-  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar{width:24px;height:24px;border-radius:50%;flex-shrink:0;overflow:hidden;background:#e9edf6;display:block;object-fit:cover}
   .post-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);min-width:0;flex-wrap:wrap}
   .post-meta .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .post-meta a.name:hover{color:var(--blue)}
-  .chip{
-    font-size:11px;color:#8a8a8e;background:#f5f5f6;border:1px solid #eee;
-    padding:1px 8px;border-radius:99px;white-space:nowrap;
-  }
-  .chip a:hover{color:var(--blue)}
-  .post-title{margin:10px 0 6px;font-size:16px;font-weight:600;line-height:1.5}
-  .post-title a:hover{color:var(--blue)}
-  .post-body{font-size:14px;line-height:1.72;color:#444;word-break:break-word}
-  .post-media{margin-top:10px}
-  .post-media img{width:320px;max-width:100%;border-radius:8px;display:block;border:1px solid #f0f0f1}
-  .post-actions{display:flex;align-items:center;gap:26px;margin-top:12px;color:#8e8e93}
-  .act{display:flex;align-items:center;gap:5px;color:inherit;font-size:12px;transition:color .15s}
-  .act svg{width:18px;height:18px}
-  a.act:hover{color:var(--blue)}
+  .chip{font-size:11px;color:#8a8a8e;background:#f5f5f6;border:1px solid #eee;padding:1px 8px;border-radius:99px;white-space:nowrap}
+  .post-title{margin:6px 0;font-size:16px;font-weight:600;line-height:1.5}
+  .post-title a:hover{color:#576b95}
+  .moment{display:flex;align-items:flex-start;gap:12px;padding:18px 20px}
+  .moment-avatar{width:44px;height:44px;border-radius:6px;margin-top:1px}
+  .moment-main{flex:1;min-width:0}
+  .moment-author-row{display:flex;align-items:center;gap:6px;min-height:22px}
+  .moment-author{font-size:15px;font-weight:600;color:#576b95}
+  .moment-author:hover{color:#3d527d}
+  .moment-author-row .post-visibility{margin-left:0}
+  .moment-text{position:relative;font-size:15px;line-height:1.75;color:#202124;word-break:break-word;overflow:hidden}
+  .moment-text.is-collapsed{max-height:10.5em}
+  .moment-text.is-collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.6em;background:linear-gradient(transparent,#fff 85%);pointer-events:none}
+  .moment-text p{margin:0 0 8px}.moment-text p:last-child{margin-bottom:0}
+  .moment-text a{color:#576b95}.moment-text img,.moment-text video{max-width:100%}
+  .moment-text ul,.moment-text ol{margin:6px 0 8px 22px}
+  .moment-text blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #c9d2e3;background:#f6f7f9;color:#555}
+  .moment-text pre{padding:10px;background:#f6f7f9;border-radius:5px;overflow:auto}
+  .moment-text-toggle,.moment-comments-toggle{border:none;background:none;padding:3px 0;color:#576b95;font-size:13px;cursor:pointer}
+  .moment-text-toggle{display:none;margin-top:2px}.moment-text-toggle.show{display:inline-block}
+  .moment-media{display:grid;gap:4px;margin-top:9px;max-width:336px}
+  .moment-media.count-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:300px}
+  .moment-media.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .moment-media.count-1{display:block;max-width:320px}
+  .moment-media-item{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;border:none;border-radius:5px;background:#ececee;padding:0}
+  .moment-image{cursor:zoom-in}.moment-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s}
+  .moment-image:hover img{transform:scale(1.025)}
+  .moment-video video{display:block;width:100%;height:100%;object-fit:cover;background:#111}
+  .moment-media.count-1 .moment-media-item{aspect-ratio:auto;max-height:360px}
+  .moment-media.count-1 .moment-image img{height:auto;max-height:360px}
+  .moment-media.count-1 .moment-video{aspect-ratio:16/9}
+  .media-more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.48);color:#fff;font-size:22px}
+  .moment-meta{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:12px;color:#9a9aa0}
+  .moment-category{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.moment-category a:hover{color:#576b95}
+  .moment-comment-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:#576b95;white-space:nowrap}
+  .moment-comment-link svg{width:15px;height:15px}.moment-detail-link{color:#9a9aa0}.moment-detail-link:hover{color:#576b95}
+  .moment-comments-wrap{position:relative;margin-top:9px;padding:7px 10px 8px;border-radius:5px;background:#f5f6f7}
+  .moment-comments-wrap::before{content:"";position:absolute;top:-5px;left:12px;width:10px;height:10px;background:#f5f6f7;transform:rotate(45deg)}
+  .moment-comments{position:relative;list-style:none;font-size:13px;line-height:1.65;color:#333;word-break:break-word}
+  .moment-comments li{padding:2px 0}.moment-comments:not(.is-expanded) li:nth-child(n+4){display:none}
+  .comment-name{color:#576b95;font-weight:500}.comment-text{color:#3f4145}
+  .moment-comments-toggle{position:relative;font-size:12px;margin-top:4px}
+  .qc-lightbox{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.88);cursor:zoom-out}
+  .qc-lightbox.show{display:flex}.qc-lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px}
 
   /* 分页 */
   .page-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;flex-wrap:wrap}
@@ -340,29 +341,29 @@ $this->header($headerRule);
   .site-footer a{color:#8a8a8e}
   .site-footer a:hover{color:var(--blue)}
 
+  .sidebar-mask,.sidebar-close{display:none}
+  body.drawer-open{overflow:hidden}
+
   /* 响应式 */
   @media (max-width:1080px){
     .columns{grid-template-columns:minmax(0,1fr)}
     .right-col{display:none}
   }
   @media (max-width:860px){
-    .sidebar{display:none}
+    .sidebar{display:flex;position:fixed;left:0;top:0;bottom:0;z-index:70;width:min(80vw,280px);height:100dvh;transform:translateX(-105%);transition:transform .25s ease;box-shadow:8px 0 30px rgba(0,0,0,.12)}
+    .sidebar.is-open{transform:translateX(0)}
+    .sidebar-mask{display:block;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .25s}
+    .sidebar-mask.show{opacity:1;pointer-events:auto}
+    .sidebar-close{display:block;margin-left:auto;border:none;background:transparent;color:#777;font-size:26px;line-height:1;cursor:pointer;padding:4px}
     .mobile-bar{display:flex}
+    .mobile-bar .brand{min-width:0}.mobile-bar .brand a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .main{padding:12px 12px 40px}
-    .banner{height:84px}
-    .banner-inner{padding:0 14px;gap:10px}
-    .guild-avatar{width:42px;height:42px;border-radius:7px}
-    .guild-avatar svg{width:34px;height:34px}
-    .guild-name{font-size:17px;gap:5px}
-    .guild-members{font-size:11px;margin-top:4px}
-    .guild-members .slogan{max-width:120px}
-    .join-pill{height:26px;padding:0 11px;font-size:11.5px;margin-left:2px}
-    .share-btn{width:28px;height:28px}
-    .banner-art{width:286px}
     .publish{margin:12px 12px 6px;height:44px}
     .tabs{padding:0 8px}
     .tab{font-size:14px;padding:10px 10px 12px}
     .post{padding:14px}
+    .moment{gap:10px;padding:15px 14px}
+    .moment-avatar{width:40px;height:40px}
     .single{padding:16px 14px}
     .single-title{font-size:19px}
     .post-content{font-size:14px}
@@ -370,52 +371,34 @@ $this->header($headerRule);
     .respond .fields{grid-template-columns:1fr}
     .post-nav{padding:14px}
     .comment-children{margin-left:20px}
+    .feed-form{padding:0 12px 12px}
+    .editor-toolbar{flex-wrap:nowrap;overflow-x:auto}.editor-toolbar button,.editor-upload{flex-shrink:0}
+    .rich-editor{min-height:110px}
   }
   @media (max-width:520px){
     body{font-size:13px}
     .main{padding:10px 10px 36px}
-    .banner{height:78px;border-radius:7px}
-    .guild-avatar{width:38px;height:38px;border-radius:6px}
-    .guild-avatar svg{width:31px;height:31px}
-    .guild-name{font-size:16px}
-    .official{font-size:10px}
-    .official svg{width:10px;height:10px}
-    .join-pill{padding:0 10px;height:25px}
-    .share-btn{display:none}
-    .banner-art{width:236px;opacity:.92}
     .publish-placeholder{font-size:12px}
     .publish-tools{gap:10px}
     .publish-tools svg{width:17px;height:17px}
     .tab{font-size:13.5px;padding:9px 9px 11px}
     .post{padding:13px 12px}
+    .moment{gap:9px;padding:14px 12px}
+    .moment-avatar{width:38px;height:38px}
+    .moment-author{font-size:14px}.moment-text{font-size:14px}
+    .moment-media{max-width:300px}.moment-media.count-2{max-width:260px}
+    .moment-category{display:none}
     .post-title{font-size:15px}
-    .post-body{font-size:13.5px}
-    .post-actions{gap:20px}
   }
   @media (max-width:380px){
-    .join-pill{display:none}
-    .guild-members .slogan{display:none}
+    .moment-meta{gap:6px}.moment-detail-link{display:none}
   }
 </style>
 </head>
 <body id="top">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-penguin" viewBox="0 0 64 64">
-    <ellipse cx="32" cy="59" rx="14" ry="2.6" fill="#e8ecf3"/>
-    <ellipse cx="32" cy="35" rx="19" ry="23" fill="#17191f"/>
-    <ellipse cx="32" cy="45" rx="12" ry="13" fill="#fff"/>
-    <ellipse cx="32" cy="26" rx="14.5" ry="11.5" fill="#fff"/>
-    <circle cx="26.5" cy="26" r="2.4" fill="#17191f"/>
-    <circle cx="37.5" cy="26" r="2.4" fill="#17191f"/>
-    <circle cx="27.3" cy="25.2" r=".8" fill="#fff"/>
-    <circle cx="38.3" cy="25.2" r=".8" fill="#fff"/>
-    <path d="M28.8 30.4q3.2-1.8 6.4 0-1.2 3.8-3.2 3.8t-3.2-3.8Z" fill="#f5a623"/>
-    <path d="M20.5 37.5q11.5 5.2 23 0l1.2 4.6q-12.7 5.8-25.4 0l1.2-4.6Z" fill="#2b64f5"/>
-    <path d="M43.5 40.2l4.2 9.2-3.8 1.6-3.3-9.2Z" fill="#2b64f5"/>
-    <path d="M18.8 50.5q-4 2.4-2.4 5.4 3 .9 5-2.7Z" fill="#f5a623"/>
-    <path d="M45.2 50.5q4 2.4 2.4 5.4-3 .9-5-2.7Z" fill="#f5a623"/>
-  </symbol>
+
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
     <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
   </symbol>
@@ -457,11 +440,10 @@ $this->header($headerRule);
 </svg>
 
 <header class="mobile-bar">
+  <button id="mobileMenuBtn" aria-label="打开侧栏" aria-expanded="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="brand">
-    <div class="brand-mark">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#fff"/><circle cx="12" cy="12" r="3.4" fill="#111"/></svg>
-    </div>
-    <a href="<?php $this->options->siteUrl(); ?>"><?php $this->options->title(); ?></a>
+    <div class="brand-mark"><img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="博主头像"></div>
+    <a href="<?php $this->options->siteUrl(); ?>"><?php echo htmlspecialchars((string)($this->options->ownerName ?: $this->options->title), ENT_QUOTES, 'UTF-8'); ?></a>
   </div>
   <span class="spacer"></span>
   <button id="mobileSearchBtn" aria-label="搜索" type="button"><svg><use href="#i-search"/></svg></button>
@@ -474,11 +456,13 @@ $this->header($headerRule);
 </div>
 
 <div class="app">
+  <div class="sidebar-mask" id="sidebarMask"></div>
   <!-- 左侧栏 -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark"><img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="博主头像"></div>
       <a href="<?php $this->options->siteUrl(); ?>"><?php echo htmlspecialchars((string)($this->options->ownerName ?: $this->options->title), ENT_QUOTES, 'UTF-8'); ?></a>
+      <button class="sidebar-close" id="sidebarClose" type="button" aria-label="关闭侧栏">×</button>
     </div>
 
     <form class="side-search" method="get" action="<?php $this->options->siteUrl(); ?>" role="search">
@@ -551,72 +535,7 @@ $this->header($headerRule);
   <main class="main">
     <div class="content">
 
-      <!-- 站点横幅 -->
-      <header class="banner">
-        <svg class="banner-art" viewBox="0 0 320 92" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#c98f61"/><stop offset="1" stop-color="#9a6238"/>
-            </linearGradient>
-          </defs>
-          <g fill="#fff">
-            <circle cx="28" cy="22" r="14" opacity=".16"/><circle cx="64" cy="66" r="9" opacity=".12"/>
-            <circle cx="104" cy="14" r="6" opacity=".18"/><circle cx="150" cy="70" r="5" opacity=".13"/>
-            <circle cx="268" cy="18" r="11" opacity=".15"/><circle cx="298" cy="58" r="7" opacity=".12"/>
-            <circle cx="232" cy="8" r="5" opacity=".2"/>
-          </g>
-          <rect x="0" y="78" width="320" height="14" fill="#b99b83" opacity=".28"/>
-          <ellipse cx="128" cy="77" rx="15" ry="3.6" fill="#b99b83" opacity=".25"/>
-          <ellipse cx="129" cy="67" rx="13" ry="9" fill="#f6c945"/>
-          <circle cx="121" cy="56.5" r="8.6" fill="#f9d45e"/>
-          <path d="M114.5 56q-5.5-1-6.5 2.4 4.4 2.2 6.5 0Z" fill="#f19a3e"/>
-          <circle cx="122.5" cy="54" r="1.3" fill="#3a2a14"/>
-          <ellipse cx="198" cy="81" rx="27" ry="4.4" fill="#b0927b" opacity=".3"/>
-          <ellipse cx="174" cy="58" rx="6.5" ry="12" fill="#2e2f36" transform="rotate(22 174 58)"/>
-          <ellipse cx="220" cy="57" rx="6" ry="11" fill="#2e2f36" transform="rotate(-22 220 57)"/>
-          <ellipse cx="198" cy="54" rx="27" ry="27" fill="#33343b"/>
-          <ellipse cx="198" cy="61" rx="17" ry="16" fill="#f7f1e8"/>
-          <ellipse cx="189" cy="81" rx="6.4" ry="3" fill="#f5a623"/>
-          <ellipse cx="207" cy="81" rx="6.4" ry="3" fill="#f5a623"/>
-          <ellipse cx="198" cy="34" rx="15" ry="11" fill="#fffaf2"/>
-          <circle cx="192" cy="34" r="1.8" fill="#2b2c32"/><circle cx="204" cy="34" r="1.8" fill="#2b2c32"/>
-          <circle cx="192.6" cy="33.4" r=".6" fill="#fff"/><circle cx="204.6" cy="33.4" r=".6" fill="#fff"/>
-          <path d="M195 38.5q3-1.4 6 0-1 3.4-3 3.4t-3-3.4Z" fill="#f5a623"/>
-          <circle cx="187" cy="39.5" r="2.6" fill="#f3b8b8" opacity=".75"/>
-          <circle cx="209" cy="39.5" r="2.6" fill="#f3b8b8" opacity=".75"/>
-          <path d="M180.5 44q17.5 5.6 35 0l1.3 4.6q-18.8 6.2-37.6 0Z" fill="#4f7df3"/>
-          <path d="M182.5 47.5l-4.5 10.5 4.8 1.7 3.6-10.2Z" fill="#4f7df3"/>
-          <rect x="222" y="47" width="20" height="4" rx="2" fill="#efe2d0"/>
-          <path d="M223 51h20l-2.8 25.5q-7.2 2.6-14.4 0Z" fill="#f8efdf"/>
-          <path d="M225.4 62h15.2l-2.2 13.6q-5.4 2-10.8 0Z" fill="url(#teaGrad)"/>
-          <circle cx="229" cy="71" r="1.7" fill="#7a4e2c"/><circle cx="233" cy="74" r="1.6" fill="#7a4e2c"/>
-          <circle cx="235.5" cy="68.5" r="1.4" fill="#7a4e2c"/>
-          <path d="M233 47l5-11" stroke="#e8894a" stroke-width="3" stroke-linecap="round"/>
-          <g fill="#fff">
-            <path d="M158 18l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6Z" opacity=".8"/>
-            <path d="M250 12l1.3 3.5 3.5 1.3-3.5 1.3-1.3 3.5-1.3-3.5-3.5-1.3 3.5-1.3Z" opacity=".75"/>
-          </g>
-        </svg>
-        <div class="banner-shade"></div>
-        <div class="banner-inner">
-          <div class="guild-avatar"><svg><use href="#i-penguin"/></svg></div>
-          <div class="guild-meta">
-            <div class="guild-name">
-              <?php $this->options->title(); ?>
-              <span class="official"><svg><use href="#i-verified"/></svg>博主</span>
-            </div>
-            <div class="guild-members">
-              <svg><use href="#i-users"/></svg>
-              <?php $this->widget('Widget_Stat')->to($stat); ?>
-              <b><?php echo $stat->publishedPostsNum; ?></b>&nbsp;篇文章
-              <span class="sep">·</span>
-              <span class="slogan"><?php echo htmlspecialchars((string)($this->options->bannerSlogan ?: $this->options->description), ENT_QUOTES, 'UTF-8'); ?></span>
-            </div>
-          </div>
-          <a class="join-pill" href="<?php $this->options->feedUrl(); ?>" target="_blank" rel="noopener">订阅 RSS</a>
-          <button class="share-btn" id="shareBtn" type="button" title="复制本页链接" aria-label="分享"><svg><use href="#i-share"/></svg></button>
-        </div>
-      </header>
+
 
       <div class="columns">
         <section class="feed-col">
@@ -633,9 +552,26 @@ $this->header($headerRule);
           <form class="feed-form" id="feedForm" method="post" action="<?php $this->options->siteUrl(); ?>" enctype="multipart/form-data">
             <input type="hidden" name="qqchannel_feed" value="publish">
             <input type="hidden" name="_qc" value="<?php echo qqchannel_feed_token(); ?>">
-            <input type="text" name="title" placeholder="标题（留空自动截取正文）" maxlength="120">
-            <textarea name="text" placeholder="说点什么… 支持 Markdown，图片和视频上传后会自动插入" required></textarea>
-            <div class="feed-preview" id="feedPreview"></div>
+            <input class="feed-title" type="text" name="title" placeholder="标题（留空自动截取正文）" maxlength="120">
+            <div class="editor-shell">
+              <div class="editor-toolbar" role="toolbar" aria-label="富文本工具栏">
+                <button type="button" data-command="bold" title="加粗"><b>B</b></button>
+                <button type="button" data-command="italic" title="斜体"><i>I</i></button>
+                <button type="button" data-command="underline" title="下划线"><u>U</u></button>
+                <button type="button" data-command="strikeThrough" title="删除线"><s>S</s></button>
+                <span class="editor-separator"></span>
+                <button type="button" data-command="insertUnorderedList" title="无序列表">• 列表</button>
+                <button type="button" data-command="insertOrderedList" title="有序列表">1. 列表</button>
+                <button type="button" data-command="formatBlock" data-value="blockquote" title="引用">引用</button>
+                <button type="button" data-action="link" title="插入链接">链接</button>
+                <button type="button" data-command="removeFormat" title="清除格式">清除</button>
+                <span class="editor-spacer"></span>
+                <label class="editor-upload" title="上传图片">图片<input type="file" id="feedImageInput" accept="image/jpeg,image/png,image/gif,image/webp" multiple></label>
+                <label class="editor-upload" title="上传视频">视频<input type="file" id="feedVideoInput" accept="video/mp4,video/webm,video/quicktime"></label>
+              </div>
+              <div class="rich-editor" id="feedEditor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="分享此刻的想法…"></div>
+              <textarea name="text" id="feedText" hidden></textarea>
+            </div>
             <div class="feed-form-row">
               <select name="category" aria-label="选择分类">
                 <option value="0">选择分类</option>
@@ -646,7 +582,6 @@ $this->header($headerRule);
                 <option value="public">所有人可见</option>
                 <option value="login">登录后可见</option>
               </select>
-              <label class="feed-upload">图片 / 视频<input type="file" id="feedFile" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime"></label>
               <button class="feed-submit" type="submit">发布动态</button>
               <span class="feed-message" id="feedMessage"></span>
             </div>

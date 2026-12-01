@@ -5,7 +5,7 @@ $this->need('header.php');
 
 <article class="post single">
   <div class="post-head">
-    <img class="avatar" src="<?php echo qqchannel_avatar($this->author->mailHash, 48); ?>" alt="<?php $this->author(); ?>">
+    <img class="avatar" src="<?php echo htmlspecialchars(qqchannel_email_avatar($this->author->mail, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="<?php $this->author(); ?>">
     <div class="post-meta">
       <span class="name"><?php $this->author(); ?></span>
       <span>·</span>

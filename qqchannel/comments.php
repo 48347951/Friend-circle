@@ -6,7 +6,7 @@ function threadedComments($comments, $options) {
     ?>
     <li id="li-<?php $comments->theId(); ?>" class="comment-body">
       <div id="<?php $comments->theId(); ?>" class="comment-item">
-        <img class="avatar" src="<?php echo qqchannel_avatar($comments->mailHash, 64); ?>" alt="">
+        <img class="avatar" src="<?php echo htmlspecialchars(qqchannel_email_avatar($comments->mail, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="">
         <div class="comment-main">
           <div class="comment-meta">
             <span class="comment-author"><?php $comments->author(); ?></span>

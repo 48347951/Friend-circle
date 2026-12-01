@@ -25,7 +25,7 @@
     <div class="panel-title">最新评论</div>
     <?php while ($recentComments->next()): ?>
     <div class="recent-comment">
-      <img class="avatar" src="<?php echo qqchannel_avatar($recentComments->mailHash, 44); ?>" alt="">
+      <img class="avatar" src="<?php echo htmlspecialchars(qqchannel_email_avatar($recentComments->mail, 48), ENT_QUOTES, 'UTF-8'); ?>" alt="">
       <div class="rc-main">
         <div class="rc-name"><?php $recentComments->author(); ?></div>
         <a class="rc-text" href="<?php $recentComments->permalink(); ?>"><?php echo mb_substr(trim(strip_tags($recentComments->text)), 0, 26, 'utf-8'); ?></a>
@@ -41,7 +41,7 @@
     <div class="info-row"><span>文章总数</span><b><?php echo $siteStat->publishedPostsNum; ?> 篇</b></div>
     <div class="info-row"><span>评论总数</span><b><?php echo $siteStat->publishedCommentsNum; ?> 条</b></div>
     <div class="info-row"><span>分类数量</span><b><?php echo $siteStat->categoriesNum; ?> 个</b></div>
-    <div class="info-row"><span>主题</span><b>QQChannel 1.0</b></div>
+    <div class="info-row"><span>主题</span><b>QQChannel 1.2</b></div>
   </section>
 
 </aside>
