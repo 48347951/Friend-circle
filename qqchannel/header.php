@@ -5,6 +5,9 @@
 <meta charset="<?php $this->options->charset(); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<script>
+(function(){try{var t=localStorage.getItem('qqchannel-theme');if(t!=='dark'&&t!=='light')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+</script>
 <title><?php $this->archiveTitle(array(
     'category' => _t('分类 %s 下的文章'),
     'search'   => _t('包含关键字 %s 的文章'),
@@ -21,9 +24,15 @@ $this->header($headerRule);
 ?>
 <style>
   :root{
+    color-scheme:light;
     --bg:#f2f2f2;--sidebar-bg:#f7f7f8;--card:#fff;
     --text:#1a1c1e;--sub:rgba(60,60,67,.56);--line:#ececec;
     --blue:#2b64f5;--radius:8px;
+  }
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#111318;--sidebar-bg:#17191f;--card:#1d2027;
+    --text:#e8eaf0;--sub:#9aa1af;--line:#2c3039;--blue:#78a2ff;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -54,12 +63,18 @@ $this->header($headerRule);
   .owner-chip img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fff}
   .owner-chip strong{display:block;font-size:14px;color:#29292e}
   .owner-chip small{display:block;margin-top:3px;font-size:11px;color:#85858c;line-height:1.5;max-width:150px}
-  .feed-form{padding:0 16px 16px}
+  .feed-form{padding:0 16px 16px;animation:qcComposerIn .18s ease}
+  .feed-form[hidden]{display:none}
+  @keyframes qcComposerIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
   .feed-form .feed-title,.feed-form select{border:1px solid #e5e5e8;border-radius:8px;background:#fff;padding:9px 11px;font-size:13px;outline:none}
   .feed-form .feed-title{width:100%;margin-bottom:8px;transition:border-color .15s,box-shadow .15s}
   .feed-form .feed-title:focus,.feed-form select:focus{border-color:#9bb8f7;box-shadow:0 0 0 3px rgba(43,100,245,.08)}
-  .feed-form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .feed-form-row select{flex:1;min-width:120px;margin:0}
+  .feed-form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .feed-options{display:flex;gap:8px;flex:1;min-width:220px}
+  .feed-options select{flex:1;min-width:0;margin:0}
+  .feed-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .feed-cancel{height:36px;padding:0 15px;border:1px solid #e3e6ec;border-radius:18px;background:#fff;color:#777;font-size:13px;cursor:pointer}
+  .feed-cancel:hover{background:#f5f6f8}
   .feed-submit{height:36px;padding:0 20px;border:none;border-radius:18px;background:var(--blue);color:#fff;font-size:13px;cursor:pointer;transition:.15s}
   .feed-submit:hover{background:#1f56e0}.feed-submit:disabled{opacity:.55;cursor:wait}
   .editor-shell{overflow:hidden;border:1px solid #e3e6ec;border-radius:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
@@ -76,6 +91,13 @@ $this->header($headerRule);
   .rich-editor blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #9bb8f7;background:#f5f7fb;color:#616875}
   .rich-editor a{color:#2b64f5}.rich-editor img{display:block;max-width:220px;max-height:180px;margin:7px 0;border-radius:7px;object-fit:cover}
   .rich-editor video{display:block;max-width:100%;width:320px;max-height:220px;margin:7px 0;border-radius:7px;background:#111}
+  .editor-media-preview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .editor-media-preview[hidden]{display:none}
+  .attachment-preview{position:relative;aspect-ratio:1;overflow:hidden;border:1px solid #e8eaf0;border-radius:8px;background:#f3f4f6}
+  .attachment-preview img,.attachment-preview video{width:100%;height:100%;object-fit:cover;display:block}
+  .attachment-preview .attachment-kind{position:absolute;left:5px;bottom:5px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.58);color:#fff;font-size:10px}
+  .attachment-remove{position:absolute;top:5px;right:5px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+  .attachment-remove:hover{background:#e24b4b}
   .feed-message{font-size:12px;color:#777;width:100%}
   .feed-message{font-size:12px;color:#777;width:100%}
   .post-visibility{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;background:#fff6df;color:#9a6a16;font-size:11px;margin-left:6px}
@@ -90,7 +112,13 @@ $this->header($headerRule);
   .side-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;color:var(--text)}
   .side-search input::placeholder{color:#9a9aa0}
   .nav-title{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 6px;font-size:12px;color:#8a8a8e}
-  .nav-title svg{width:12px;height:12px;color:#b0b0b4}
+  .nav-title > svg{width:12px;height:12px;color:#b0b0b4}
+  .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;padding:0;border:0;border-radius:7px;background:transparent;color:#858b96;cursor:pointer;transition:background .15s,color .15s}
+  .theme-toggle:hover{background:#e9ebef;color:var(--blue)}
+  .theme-toggle svg{width:16px;height:16px}
+  .theme-toggle .theme-icon-moon{display:none}
+  html[data-theme="dark"] .theme-toggle .theme-icon-sun{display:none}
+  html[data-theme="dark"] .theme-toggle .theme-icon-moon{display:block}
   .nav-group{margin-bottom:6px}
   .nav-item{
     display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;
@@ -155,6 +183,9 @@ $this->header($headerRule);
   .publish-avatar svg{width:22px;height:22px}
   .publish-avatar img{width:100%;height:100%;object-fit:cover}
   .publish-placeholder{font-size:13px;color:#9a9aa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  button.publish-placeholder{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:0;cursor:pointer}
+  .is-compose-ready{cursor:pointer}.is-compose-ready:focus-within,.is-compose-ready:hover{border-color:#c9d7f5;background:#f7f9fd}
+  .is-compose-ready .publish-avatar{color:#2b64f5}
   .publish-placeholder a:hover{color:var(--blue)}
   .publish-tools{margin-left:auto;display:flex;align-items:center;gap:14px;color:#a3a3a8;flex-shrink:0}
   .publish-tools a{color:inherit;cursor:pointer;transition:color .15s}
@@ -186,16 +217,19 @@ $this->header($headerRule);
   .moment-author{font-size:15px;font-weight:600;color:#576b95}
   .moment-author:hover{color:#3d527d}
   .moment-author-row .post-visibility{margin-left:0}
-  .moment-text{position:relative;font-size:15px;line-height:1.75;color:#202124;word-break:break-word;overflow:hidden}
-  .moment-text.is-collapsed{max-height:10.5em}
-  .moment-text.is-collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.6em;background:linear-gradient(transparent,#fff 85%);pointer-events:none}
+  .moment-text{position:relative;font-size:15px;line-height:1.75;color:#202124;word-break:break-word;overflow-wrap:anywhere;overflow:hidden;transition:max-height .2s ease}
+  .moment-text.is-collapsed{max-height:calc(1.75em * 6)}
+  .moment-text:not(.is-collapsed){max-height:none;overflow:visible}
+  .moment-text.is-collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.75em;background:linear-gradient(transparent,var(--card) 82%);pointer-events:none}
   .moment-text p{margin:0 0 8px}.moment-text p:last-child{margin-bottom:0}
   .moment-text a{color:#576b95}.moment-text img,.moment-text video{max-width:100%}
   .moment-text ul,.moment-text ol{margin:6px 0 8px 22px}
   .moment-text blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #c9d2e3;background:#f6f7f9;color:#555}
   .moment-text pre{padding:10px;background:#f6f7f9;border-radius:5px;overflow:auto}
   .moment-text-toggle,.moment-comments-toggle{border:none;background:none;padding:3px 0;color:#576b95;font-size:13px;cursor:pointer}
-  .moment-text-toggle{display:none;margin-top:2px}.moment-text-toggle.show{display:inline-block}
+  .moment-text-toggle{display:none;align-items:center;gap:5px;height:26px;margin-top:4px;padding:3px 9px 3px 0;border-radius:5px;font-weight:500;line-height:20px;position:relative;z-index:1}.moment-text-toggle.show{display:inline-flex}
+  .moment-text-toggle::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+  .moment-text-toggle[aria-expanded="true"]::after{transform:rotate(225deg) translateY(-1px)}
   .moment-media{display:grid;gap:4px;margin-top:9px;max-width:336px}
   .moment-media.count-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:300px}
   .moment-media.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -211,7 +245,9 @@ $this->header($headerRule);
   .moment-meta{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:12px;color:#9a9aa0}
   .moment-category{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.moment-category a:hover{color:#576b95}
   .moment-comment-link{display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:#576b95;white-space:nowrap}
-  .moment-comment-link svg{width:15px;height:15px}.moment-detail-link{color:#9a9aa0}.moment-detail-link:hover{color:#576b95}
+  .moment-comment-link svg{width:15px;height:15px}
+  .moment-read-more{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;background:#f2f5fa;color:#576b95;font-size:12px;white-space:nowrap}
+  .moment-read-more:hover{background:#e7edf8}.moment-read-more svg{width:13px;height:13px}
   .moment-comments-wrap{position:relative;margin-top:9px;padding:7px 10px 8px;border-radius:5px;background:#f5f6f7}
   .moment-comments-wrap::before{content:"";position:absolute;top:-5px;left:12px;width:10px;height:10px;background:#f5f6f7;transform:rotate(45deg)}
   .moment-comments{position:relative;list-style:none;font-size:13px;line-height:1.65;color:#333;word-break:break-word}
@@ -235,9 +271,12 @@ $this->header($headerRule);
   .empty{padding:60px 20px;text-align:center;color:#9a9aa0;font-size:13px}
 
   /* 文章正文 */
-  .single{padding:20px 22px}
-  .single-title{margin:12px 0 4px;font-size:22px;font-weight:700;line-height:1.5}
-  .post-content{margin-top:14px;font-size:15px;line-height:1.85;color:#333;word-break:break-word}
+  .single{padding:26px 28px}
+  .single-header{padding-bottom:18px;border-bottom:1px solid #f0f1f3}
+  .single-title{margin:0 0 15px;font-size:24px;font-weight:700;line-height:1.45;letter-spacing:-.02em}
+  .single-avatar{width:36px;height:36px}
+  .single .post-meta{font-size:13px}.single .post-meta .name{color:#576b95;font-weight:600}
+  .post-content{margin-top:22px;font-size:16px;line-height:1.9;color:#2d3035;word-break:break-word;overflow-wrap:anywhere}
   .post-content p{margin:0 0 14px}
   .post-content h2,.post-content h3,.post-content h4{margin:24px 0 12px;line-height:1.5;font-weight:600}
   .post-content h2{font-size:19px}.post-content h3{font-size:17px}.post-content h4{font-size:15px}
@@ -247,8 +286,8 @@ $this->header($headerRule);
     background:#f5f8ff;border-radius:0 8px 8px 0;color:#555;font-size:14px;
   }
   .post-content blockquote p{margin:0}
-  .post-content img{border-radius:8px;margin:6px 0}
-  .post-content video{max-width:100%;border-radius:8px;margin:6px 0;background:#111}
+  .post-content img{display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:10px;margin:14px auto;box-shadow:0 2px 12px rgba(20,30,50,.06)}
+  .post-content video{display:block;width:min(100%,640px);height:auto;max-height:420px;aspect-ratio:16/9;object-fit:contain;border-radius:10px;margin:16px auto;background:#111}
   .post-content a{color:var(--blue);border-bottom:1px solid rgba(43,100,245,.25)}
   .post-content a:hover{border-bottom-color:var(--blue)}
   .post-content pre{
@@ -261,6 +300,16 @@ $this->header($headerRule);
   .post-content th,.post-content td{border:1px solid #eee;padding:8px 10px;text-align:left}
   .post-content th{background:#fafafa}
   .post-content hr{border:none;border-top:1px solid #eee;margin:22px 0}
+  .single-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid #f0f1f3}
+  .single-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;height:40px;padding:0 17px;border:1px solid #e5e9f0;border-radius:20px;background:#f8f9fb;color:#657086;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s}
+  .single-action:hover{border-color:#ccd9f2;background:#f1f5fc;color:#41648f;transform:translateY(-1px)}
+  .single-action svg{width:17px;height:17px;flex-shrink:0}
+  #postShareBtn{color:#576b95}.single-action.reward-toggle:hover,.single-action.reward-toggle.is-active{color:#d15f72;border-color:#f0ccd3;background:#fff5f7}
+  .reward-panel{display:flex;flex-direction:column;align-items:center;max-width:340px;margin:18px auto 0;padding:24px;border:1px solid #ece8ef;border-radius:14px;background:linear-gradient(145deg,#fffafd,#f7f9ff);text-align:center;animation:qcComposerIn .2s ease}
+  .reward-panel[hidden]{display:none}
+  .reward-panel strong{font-size:16px;color:#343945}
+  .reward-panel img{width:190px;height:190px;margin:16px 0 12px;padding:8px;border:1px solid #eee;border-radius:12px;background:#fff;object-fit:contain}
+  .reward-panel p{font-size:13px;line-height:1.8;color:#858b98}
   .post-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid #f2f2f3}
   .post-tags a{
     font-size:12px;color:#7a8aa5;background:#f5f7fb;border:1px solid #e9edf5;
@@ -341,6 +390,76 @@ $this->header($headerRule);
   .site-footer a{color:#8a8a8e}
   .site-footer a:hover{color:var(--blue)}
 
+  html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#444a56}
+  html[data-theme="dark"] .sidebar{border-color:#2a2d34}
+  html[data-theme="dark"] .brand,html[data-theme="dark"] .owner-chip strong{color:#eef0f4}
+  html[data-theme="dark"] .owner-chip small,html[data-theme="dark"] .nav-title,html[data-theme="dark"] .login-card .logout-link{color:#9299a7}
+  html[data-theme="dark"] .owner-chip img{background:#252931}
+  html[data-theme="dark"] .side-search,html[data-theme="dark"] .publish,html[data-theme="dark"] .editor-shell{background:#22262e;border-color:#343943}
+  html[data-theme="dark"] .side-search:focus-within{border-color:#526781}
+  html[data-theme="dark"] .nav-item{color:#d0d4dc}
+  html[data-theme="dark"] .nav-item:hover,html[data-theme="dark"] .theme-toggle:hover{background:#272b33}
+  html[data-theme="dark"] .nav-item.active{background:#262a32;color:#f2f4f8;box-shadow:none}
+  html[data-theme="dark"] .nav-item > svg{color:#a1a8b5}
+  html[data-theme="dark"] .login-card{background:linear-gradient(160deg,#30242d,#222738 55%,#1b2a3e)}
+  html[data-theme="dark"] .login-card p{color:#a1a7b3}
+  html[data-theme="dark"] .mobile-bar,html[data-theme="dark"] .mobile-search{background:var(--card);border-color:#2d3139}
+  html[data-theme="dark"] .mobile-bar button{background:#272b33;color:#c3c9d3}
+  html[data-theme="dark"] .mobile-search input{background:#242830;border-color:#383e49;color:var(--text)}
+  html[data-theme="dark"] .feed-form .feed-title,html[data-theme="dark"] .feed-form select{background:#242830;border-color:#383e49;color:var(--text)}
+  html[data-theme="dark"] .feed-cancel{background:#242830;border-color:#3a404b;color:#b0b7c3}
+  html[data-theme="dark"] .feed-cancel:hover{background:#2d323b}
+  html[data-theme="dark"] .editor-toolbar{background:#191c22;border-color:#30353e}
+  html[data-theme="dark"] .editor-toolbar button,html[data-theme="dark"] .editor-upload{color:#aab2c1}
+  html[data-theme="dark"] .editor-toolbar button:hover,html[data-theme="dark"] .editor-upload:hover{background:#2b3447;color:#9dbaff}
+  html[data-theme="dark"] .editor-separator{background:#3a404b}
+  html[data-theme="dark"] .editor-upload{background:#273248;color:#a8bde6}
+  html[data-theme="dark"] .rich-editor{color:#e2e5ec}
+  html[data-theme="dark"] .rich-editor:empty::before{color:#747d8c}
+  html[data-theme="dark"] .rich-editor blockquote{background:#252b36;color:#abb4c3}
+  html[data-theme="dark"] .attachment-preview{background:#272b33;border-color:#383e49}
+  html[data-theme="dark"] .feed-message,html[data-theme="dark"] .feed-locked{color:#a4abb7}
+  html[data-theme="dark"] .publish:hover{background:#252b36;border-color:#465872}
+  html[data-theme="dark"] .publish-tools,html[data-theme="dark"] .publish-placeholder{color:#8e96a4}
+  html[data-theme="dark"] .tabs{border-color:#292d34}
+  html[data-theme="dark"] .tab{color:#a4abb7}html[data-theme="dark"] .tab:hover,html[data-theme="dark"] .tab.active{color:#edf0f5}
+  html[data-theme="dark"] .post,html[data-theme="dark"] .single-header,html[data-theme="dark"] .single-actions,html[data-theme="dark"] .post-nav,html[data-theme="dark"] .comments{border-color:#2b3038}
+  html[data-theme="dark"] .chip{background:#282c34;border-color:#353a44;color:#a5acb8}
+  html[data-theme="dark"] .moment-author,html[data-theme="dark"] .moment-text a,html[data-theme="dark"] .moment-text-toggle,html[data-theme="dark"] .moment-comment-link,html[data-theme="dark"] .single .post-meta .name{color:#9aadd4}
+  html[data-theme="dark"] .moment-text,html[data-theme="dark"] .post-content{color:#dde1e8}
+  html[data-theme="dark"] .moment-text blockquote,html[data-theme="dark"] .moment-text pre{background:#252a32;color:#aeb6c3}
+  html[data-theme="dark"] .moment-read-more{background:#283142;color:#a6b8da}
+  html[data-theme="dark"] .moment-read-more:hover{background:#313d52}
+  html[data-theme="dark"] .moment-comments-wrap,html[data-theme="dark"] .moment-comments-wrap::before{background:#242830}
+  html[data-theme="dark"] .moment-comments,html[data-theme="dark"] .comment-text{color:#d2d6dd}
+  html[data-theme="dark"] .moment-comments-toggle,html[data-theme="dark"] .comment-name{color:#9aadd4}
+  html[data-theme="dark"] .page-nav a,html[data-theme="dark"] .page-nav span{background:#242830;border-color:#343943;color:#abb2bf}
+  html[data-theme="dark"] .page-nav .current{background:var(--blue);border-color:var(--blue);color:#111}
+  html[data-theme="dark"] .page-nav span{background:transparent;border:0}
+  html[data-theme="dark"] .post-content blockquote{background:#222c3c;color:#b2bdce}
+  html[data-theme="dark"] .post-content pre{background:#171a20;border-color:#30353e}
+  html[data-theme="dark"] .post-content :not(pre)>code{background:#2b3039;color:#f09aad}
+  html[data-theme="dark"] .post-content th,html[data-theme="dark"] .post-content td{border-color:#343943}
+  html[data-theme="dark"] .post-content th{background:#252930}
+  html[data-theme="dark"] .post-content hr,html[data-theme="dark"] .post-tags{border-color:#30343c}
+  html[data-theme="dark"] .post-tags a,html[data-theme="dark"] .topic{background:#252b35;border-color:#343d4b;color:#a4b4cf}
+  html[data-theme="dark"] .single-action{background:#242830;border-color:#363c47;color:#b2bac7}
+  html[data-theme="dark"] .single-action:hover{background:#2b3443;border-color:#4a5b75;color:#b7c9e9}
+  html[data-theme="dark"] #postShareBtn{color:#a8bcdf}
+  html[data-theme="dark"] .single-action.reward-toggle:hover,html[data-theme="dark"] .single-action.reward-toggle.is-active{background:#38282e;border-color:#64404a;color:#f0a2b2}
+  html[data-theme="dark"] .reward-panel{background:linear-gradient(145deg,#272229,#202633);border-color:#393844}
+  html[data-theme="dark"] .reward-panel strong{color:#e6e8ee}html[data-theme="dark"] .reward-panel p{color:#a6adba}
+  html[data-theme="dark"] .post-nav a,html[data-theme="dark"] .comment-author,html[data-theme="dark"] .comment-content{color:#d0d5dd}
+  html[data-theme="dark"] .comment-list>li,html[data-theme="dark"] .recent-comment{border-color:#2b3038}
+  html[data-theme="dark"] .comment-owner{background:#253249}
+  html[data-theme="dark"] .comment-children{border-color:#343943}
+  html[data-theme="dark"] .respond{background:#22262e;border-color:#30353e}
+  html[data-theme="dark"] .respond input[type=text],html[data-theme="dark"] .respond input[type=email],html[data-theme="dark"] .respond input[type=url],html[data-theme="dark"] .respond textarea{background:#1c2027;border-color:#393f4a;color:#e0e4eb}
+  html[data-theme="dark"] .panel-title,html[data-theme="dark"] .notice-text{color:#e1e5ec}
+  html[data-theme="dark"] .notice-text{color:#b7bdc8}
+  html[data-theme="dark"] .recent-comment .rc-name{color:#b5bdc9}
+  html[data-theme="dark"] .site-footer,html[data-theme="dark"] .site-footer a{color:#858e9d}
+
   .sidebar-mask,.sidebar-close{display:none}
   body.drawer-open{overflow:hidden}
 
@@ -364,9 +483,12 @@ $this->header($headerRule);
     .post{padding:14px}
     .moment{gap:10px;padding:15px 14px}
     .moment-avatar{width:40px;height:40px}
-    .single{padding:16px 14px}
-    .single-title{font-size:19px}
-    .post-content{font-size:14px}
+    .single{padding:20px 18px}
+    .single-title{font-size:21px}
+    .post-content{font-size:15px;line-height:1.85}
+    .post-content img{max-height:400px;border-radius:8px}
+    .post-content video{max-height:340px;border-radius:8px}
+    .single-actions{gap:9px}.single-action{min-width:96px;height:38px;padding:0 14px}
     .comments{padding:14px}
     .respond .fields{grid-template-columns:1fr}
     .post-nav{padding:14px}
@@ -389,9 +511,18 @@ $this->header($headerRule);
     .moment-media{max-width:300px}.moment-media.count-2{max-width:260px}
     .moment-category{display:none}
     .post-title{font-size:15px}
+    .feed-options{flex-basis:100%;min-width:0}
+    .feed-actions{width:100%;margin-left:0}.feed-actions button{flex:1;min-width:0;padding-left:12px;padding-right:12px}
+    .editor-media-preview{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .single{padding:18px 14px}.single-title{font-size:20px}
+    .post-content{font-size:15px}.post-content img{max-height:320px;margin:12px auto}
+    .post-content video{width:100%;max-height:260px;margin:12px auto}
+    .single-actions{justify-content:stretch}.single-action{flex:1;min-width:0;padding:0 11px;font-size:12px}
+    .reward-panel{padding:20px 16px}.reward-panel img{width:170px;height:170px}
+    .post-nav{flex-direction:column}.post-nav .next{text-align:left}
   }
   @media (max-width:380px){
-    .moment-meta{gap:6px}.moment-detail-link{display:none}
+    .moment-meta{gap:6px}.moment-read-more{padding:3px 6px;font-size:11px}
   }
 </style>
 </head>
@@ -437,15 +568,21 @@ $this->header($headerRule);
   <symbol id="i-read" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
     <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5V5.5M20 18v3H6.5"/>
   </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+  </symbol>
 </svg>
 
 <header class="mobile-bar">
   <button id="mobileMenuBtn" aria-label="打开侧栏" aria-expanded="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="brand">
-    <div class="brand-mark"><img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="博主头像"></div>
-    <a href="<?php $this->options->siteUrl(); ?>"><?php echo htmlspecialchars((string)($this->options->ownerName ?: $this->options->title), ENT_QUOTES, 'UTF-8'); ?></a>
+    <a href="<?php $this->options->siteUrl(); ?>"><?php $this->options->title(); ?></a>
   </div>
   <span class="spacer"></span>
+  <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换深色主题" title="切换深浅主题"><svg class="theme-icon theme-icon-sun"><use href="#i-sun"/></svg><svg class="theme-icon theme-icon-moon"><use href="#i-moon"/></svg></button>
   <button id="mobileSearchBtn" aria-label="搜索" type="button"><svg><use href="#i-search"/></svg></button>
 </header>
 <div class="mobile-search" id="mobileSearch">
@@ -460,8 +597,7 @@ $this->header($headerRule);
   <!-- 左侧栏 -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark"><img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 96), ENT_QUOTES, 'UTF-8'); ?>" alt="博主头像"></div>
-      <a href="<?php $this->options->siteUrl(); ?>"><?php echo htmlspecialchars((string)($this->options->ownerName ?: $this->options->title), ENT_QUOTES, 'UTF-8'); ?></a>
+      <a href="<?php $this->options->siteUrl(); ?>"><?php $this->options->title(); ?></a>
       <button class="sidebar-close" id="sidebarClose" type="button" aria-label="关闭侧栏">×</button>
     </div>
 
@@ -471,7 +607,7 @@ $this->header($headerRule);
     </form>
 
     <div class="nav-group">
-      <div class="nav-title"><span>主页导航</span><svg><use href="#i-chevron"/></svg></div>
+      <div class="nav-title"><span>主页导航</span><button class="theme-toggle" data-theme-toggle type="button" aria-label="切换深色主题" title="切换深浅主题"><svg class="theme-icon theme-icon-sun"><use href="#i-sun"/></svg><svg class="theme-icon theme-icon-moon"><use href="#i-moon"/></svg></button></div>
       <a class="nav-item<?php if ($this->is('index')) echo ' active'; ?>" href="<?php $this->options->siteUrl(); ?>">
         <svg><use href="#i-home"/></svg>全部文章
       </a>
@@ -539,20 +675,22 @@ $this->header($headerRule);
 
       <div class="columns">
         <section class="feed-col">
-          <div class="publish">
-            <span class="publish-avatar">
-              <img src="<?php echo htmlspecialchars(qqchannel_owner_avatar($this->options, 64), ENT_QUOTES, 'UTF-8'); ?>" alt="">
-            </span>
-            <span class="publish-placeholder"><?php if ($this->user->hasLogin()): ?>分享你的新鲜事…<?php else: ?><a href="<?php $this->options->loginUrl(); ?>">登录</a> 后即可发布动态和参与评论<?php endif; ?></span>
+          <div class="publish<?php if ($this->user->hasLogin()) echo ' is-compose-ready'; ?>">
+            <span class="publish-avatar"><svg><use href="#i-edit"/></svg></span>
+            <?php if ($this->user->hasLogin()): ?>
+            <button class="publish-placeholder" id="publishTrigger" type="button" aria-expanded="false" aria-controls="feedForm">分享你的新鲜事…</button>
+            <?php else: ?>
+            <span class="publish-placeholder"><a href="<?php $this->options->loginUrl(); ?>">登录</a> 后即可发布动态和参与评论</span>
+            <?php endif; ?>
             <?php if ($this->user->pass('editor', true)): ?>
             <span class="publish-tools"><a href="<?php $this->options->adminUrl('write-post.php'); ?>" title="后台撰写文章"><svg><use href="#i-edit"/></svg></a></span>
             <?php endif; ?>
           </div>
           <?php if ($this->user->hasLogin()): ?>
-          <form class="feed-form" id="feedForm" method="post" action="<?php $this->options->siteUrl(); ?>" enctype="multipart/form-data">
+          <form class="feed-form" id="feedForm" method="post" action="<?php $this->options->siteUrl(); ?>" enctype="multipart/form-data" hidden>
             <input type="hidden" name="qqchannel_feed" value="publish">
             <input type="hidden" name="_qc" value="<?php echo qqchannel_feed_token(); ?>">
-            <input class="feed-title" type="text" name="title" placeholder="标题（留空自动截取正文）" maxlength="120">
+            <input class="feed-title" type="text" name="title" placeholder="标题（可选）" maxlength="120">
             <div class="editor-shell">
               <div class="editor-toolbar" role="toolbar" aria-label="富文本工具栏">
                 <button type="button" data-command="bold" title="加粗"><b>B</b></button>
@@ -572,17 +710,20 @@ $this->header($headerRule);
               <div class="rich-editor" id="feedEditor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="分享此刻的想法…"></div>
               <textarea name="text" id="feedText" hidden></textarea>
             </div>
+            <div class="editor-media-preview" id="editorMediaPreview" hidden></div>
             <div class="feed-form-row">
-              <select name="category" aria-label="选择分类">
-                <option value="0">选择分类</option>
-                <?php $this->widget('Widget_Metas_Category_List')->to($feedCats); ?>
-                <?php while ($feedCats->next()): ?><option value="<?php $feedCats->mid(); ?>"><?php $feedCats->name(); ?></option><?php endwhile; ?>
-              </select>
-              <select name="visibility" aria-label="可见范围">
-                <option value="public">所有人可见</option>
-                <option value="login">登录后可见</option>
-              </select>
-              <button class="feed-submit" type="submit">发布动态</button>
+              <div class="feed-options">
+                <select name="category" aria-label="选择分类">
+                  <option value="0">选择分类</option>
+                  <?php $this->widget('Widget_Metas_Category_List')->to($feedCats); ?>
+                  <?php while ($feedCats->next()): ?><option value="<?php $feedCats->mid(); ?>"><?php $feedCats->name(); ?></option><?php endwhile; ?>
+                </select>
+                <select name="visibility" aria-label="可见范围">
+                  <option value="public">所有人可见</option>
+                  <option value="login">登录后可见</option>
+                </select>
+              </div>
+              <div class="feed-actions"><button class="feed-cancel" id="feedCancel" type="button">收起</button><button class="feed-submit" type="submit">发布动态</button></div>
               <span class="feed-message" id="feedMessage"></span>
             </div>
           </form>

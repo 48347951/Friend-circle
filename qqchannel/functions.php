@@ -25,7 +25,7 @@ function themeConfig($form) {
 
     $ownerName = new Typecho_Widget_Helper_Form_Element_Text(
         'ownerName', NULL, NULL,
-        _t('博主名称'), _t('显示在左上角和博主信息卡片，留空使用站点名称')
+        _t('博主名称'), _t('仅显示在侧栏博主信息卡片，留空使用站点名称')
     );
     $form->addInput($ownerName);
 
@@ -46,6 +46,18 @@ function themeConfig($form) {
         _t('博主头像邮箱'), _t('支持 QQ 邮箱（自动调用 QQ 头像）和其他邮箱（Cravatar），留空使用站点管理员邮箱')
     );
     $form->addInput($ownerEmail);
+
+    $rewardQr = new Typecho_Widget_Helper_Form_Element_Text(
+        'rewardQr', NULL, NULL,
+        _t('赞助二维码图片'), _t('填写微信或支付宝收款码图片 URL，显示在文章详情页的赞助面板')
+    );
+    $form->addInput($rewardQr);
+
+    $rewardText = new Typecho_Widget_Helper_Form_Element_Text(
+        'rewardText', NULL, '如果这篇文章对你有帮助，可以请我喝杯咖啡。',
+        _t('赞助提示文字'), _t('显示在赞助二维码下方')
+    );
+    $form->addInput($rewardText);
 
     $footerText = new Typecho_Widget_Helper_Form_Element_Text(
         'footerText', NULL, NULL,
@@ -131,10 +143,8 @@ function qqchannel_render_moment($post) {
     $fields = $post->fields;
     $visibility = $fields->visibility ?: 'public';
     list($textHtml, $media) = qqchannel_moment_content($post->content, $fields->thumb);
-    $plainText = trim(html_entity_decode(strip_tags($textHtml), ENT_QUOTES, 'UTF-8'));
     $title = trim(html_entity_decode($post->title, ENT_QUOTES, 'UTF-8'));
-    $titleCheck = preg_replace('/\.{3}$/', '', $title);
-    $showTitle = $titleCheck && mb_strpos($plainText, $titleCheck) !== 0;
+    $showTitle = $title !== '';
     $comments = qqchannel_moment_comments($post->cid);
     $commentNames = array();
     foreach ($comments as $comment) $commentNames[$comment['coid']] = $comment['author'];
@@ -172,7 +182,7 @@ function qqchannel_render_moment($post) {
           <time datetime="<?php $post->date('c'); ?>"><?php $post->date('Y-m-d H:i'); ?></time>
           <span class="moment-category"><?php $post->category(' / '); ?></span>
           <a class="moment-comment-link" href="<?php $post->permalink(); ?>#respond"><svg><use href="#i-comment"/></svg>评论 <span><?php echo count($comments); ?></span></a>
-          <a class="moment-detail-link" href="<?php $post->permalink(); ?>">详情</a>
+          <a class="moment-read-more" href="<?php $post->permalink(); ?>"><svg><use href="#i-read"/></svg>阅读全文</a>
         </div>
         <?php if ($comments): ?>
         <div class="moment-comments-wrap">
@@ -251,11 +261,10 @@ function qqchannel_feed_publish($archive) {
         qqchannel_feed_response($archive, false, '动态内容不能为空');
     }
     $title = trim($request->get('title', ''));
-    if ($title === '') $title = Typecho_Common::subStr(strip_tags($text), 0, 30, '...');
     $db = Typecho_Db::get();
-    $now = $options->time;
+    $now = $options->time - 1;
     $cid = $db->query($db->insert('table.contents')->rows(array(
-        'title' => htmlspecialchars($title, ENT_QUOTES, 'UTF-8'), 'slug' => NULL, 'created' => $now, 'modified' => $now,
+        'title' => $title === '' ? NULL : htmlspecialchars($title, ENT_QUOTES, 'UTF-8'), 'slug' => NULL, 'created' => $now, 'modified' => $now,
         'text' => '<!--markdown-->' . $text, 'order' => 0, 'authorId' => $user->uid, 'template' => NULL,
         'type' => 'post', 'status' => 'publish', 'password' => NULL, 'commentsNum' => 0,
         'allowComment' => '1', 'allowPing' => '0', 'allowFeed' => '1', 'parent' => 0
@@ -269,8 +278,96 @@ function qqchannel_feed_publish($archive) {
         'cid' => $cid, 'name' => 'visibility', 'type' => 'str',
         'str_value' => $visibility, 'int_value' => 0, 'float_value' => 0
     )));
-    qqchannel_feed_response($archive, true, '发布成功', $options->siteUrl);
+    qqchannel_feed_response($archive, true, '发布成功', $options->siteUrl . '?published=' . $cid);
 }
+
+/**
+ * 借鉴 Joe 的后台撰写界面，保留 Typecho 原生 Markdown、预览和附件上传。
+ */
+class QQChannel_Admin_Editor {
+    public static function render($content = NULL) {
+        static $rendered = false;
+        if ($rendered) return;
+        $rendered = true;
+        ?>
+<style id="qc-admin-editor-style">
+  .typecho-post-area .title input.title{height:52px;padding:0 16px;border:1px solid #dfe3eb;border-radius:10px;background:#fff;font-size:20px;font-weight:600;box-shadow:0 3px 14px rgba(31,45,71,.04);transition:border-color .2s,box-shadow .2s}
+  .typecho-post-area .title input.title:focus{border-color:#8baaf7;box-shadow:0 0 0 3px rgba(43,100,245,.09);outline:none}
+  .typecho-post-area .url-slug{margin:10px 0 14px;color:#8b95a5}
+  .qc-editor-wrap{margin:14px 0 18px;overflow:hidden;border:1px solid #363c47;border-radius:12px;background:#282c34;box-shadow:0 8px 24px rgba(20,25,35,.12)}
+  .qc-editor-wrap .editor{box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:48px;margin:0;padding:8px 10px;border-bottom:1px solid #363c47;background:#21252b}
+  .qc-editor-wrap #wmd-button-row{order:1;display:flex;align-items:center;flex:1;flex-wrap:wrap;gap:3px;height:auto;min-height:28px;margin:0;padding:0}
+  .qc-editor-wrap #wmd-button-row li{box-sizing:border-box;margin:0;padding:5px;border-radius:5px;transition:background .18s}
+  .qc-editor-wrap #wmd-button-row li:hover{background:#353b45}
+  .qc-editor-wrap #wmd-button-row li span{filter:invert(72%);opacity:.82;transition:filter .18s,opacity .18s}
+  .qc-editor-wrap #wmd-button-row li:hover span{filter:invert(100%);opacity:1}
+  .qc-editor-wrap #wmd-button-row li.wmd-spacer{width:1px;height:22px;margin:0 5px;padding:0;background:#3d434e}
+  .qc-editor-wrap .wmd-edittab{order:2;display:flex;align-items:center;gap:4px;float:none;margin:0 0 0 auto;font-size:12px}
+  .qc-editor-wrap .wmd-edittab a{height:28px;margin:0;padding:0 11px;border-radius:5px;color:#9da5b4;line-height:28px;transition:background .18s,color .18s}
+  .qc-editor-wrap .wmd-edittab a:hover{background:#303640;color:#d8dee9;text-decoration:none}
+  .qc-editor-wrap .wmd-edittab a.active{background:#3a4150;color:#f0f3f8}
+  .qc-editor-body #wmd-editarea{margin:0}
+  .qc-editor-body #text{box-sizing:border-box;display:block;width:100%;min-height:430px;margin:0;padding:22px 24px;border:0;border-radius:0;outline:none;background:#282c34;color:#abb2bf;caret-color:#61afef;font:15px/1.85 Consolas,Monaco,"Ubuntu Mono",monospace;letter-spacing:.01em;resize:vertical;box-shadow:none}
+  .qc-editor-body #text:focus{border:0;outline:none;background:#282c34;color:#d7dce5;box-shadow:none}
+  .qc-editor-body #text::placeholder{color:#636d83}
+  .qc-editor-body #wmd-preview{box-sizing:border-box;min-height:430px;margin:0;padding:24px 28px;border:0;border-radius:0;background:#fff;color:#566070;font:15px/1.85 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+  .qc-editor-body #wmd-preview.wmd-hidetab{display:none}
+  .qc-editor-body #wmd-preview h1,.qc-editor-body #wmd-preview h2,.qc-editor-body #wmd-preview h3{margin:0 0 16px;color:#252b36;line-height:1.45}
+  .qc-editor-body #wmd-preview h2{padding-left:12px;border-left:4px solid #409eff}
+  .qc-editor-body #wmd-preview p{margin:0 0 15px}
+  .qc-editor-body #wmd-preview img,.qc-editor-body #wmd-preview video{max-width:100%;max-height:520px;border-radius:8px}
+  .qc-editor-body #wmd-preview code{padding:2px 5px;border-radius:4px;background:#eef1f5;color:#c7254e;font-size:13px}
+  .qc-editor-body #wmd-preview pre{padding:16px;border-radius:8px;background:#21252b;overflow:auto}
+  .qc-editor-body #wmd-preview pre code{padding:0;background:transparent;color:#abb2bf}
+  .qc-editor-body #wmd-preview blockquote{margin:0 0 15px;padding:10px 16px;border-left:4px solid #409eff;border-radius:0 6px 6px 0;background:#eef6ff;color:#66788e}
+  .qc-editor-body #wmd-preview th{background:#f2f4f7}.qc-editor-body #wmd-preview th,.qc-editor-body #wmd-preview td{border-color:#e0e4ea}
+  .qc-editor-status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 14px;border-top:1px solid #363c47;background:#21252b;color:#7f8898;font-size:10px;letter-spacing:.7px}
+  .qc-editor-status .qc-editor-count{letter-spacing:0}
+  .fullscreen .qc-editor-wrap{position:static;border:0;border-radius:0;box-shadow:none}
+  .fullscreen .qc-editor-wrap .editor{border-color:#363c47;background:#21252b}
+  .fullscreen .qc-editor-body #text{background:#282c34;color:#d7dce5}
+  .fullscreen .qc-editor-status,.preview .qc-editor-status{display:none}
+  @media(max-width:767px){
+    .typecho-post-area .title input.title{height:46px;font-size:18px}
+    .qc-editor-wrap{margin-top:10px;border-radius:9px}
+    .qc-editor-wrap .editor{align-items:flex-start}
+    .qc-editor-wrap .wmd-edittab{order:1;width:100%;margin:0}
+    .qc-editor-wrap #wmd-button-row{order:2;flex-basis:100%}
+    .qc-editor-body #text{min-height:360px;padding:16px;font-size:14px}
+    .qc-editor-body #wmd-preview{min-height:360px;padding:18px;font-size:14px}
+  }
+</style>
+<script>
+jQuery(function ($) {
+  function enhanceEditor() {
+    var $bar = $('#wmd-button-bar'), $text = $('#text');
+    if (!$bar.length || !$text.length || $bar.data('qcEnhanced')) return;
+    $bar.data('qcEnhanced', true);
+    var $area = $text.parent(), $preview = $('#wmd-preview');
+    var $wrap = $('<div class="qc-editor-wrap" />').insertBefore($bar);
+    $wrap.append($bar);
+    var $body = $('<div class="qc-editor-body" />').appendTo($wrap);
+    $body.append($area);
+    if ($preview.length) $body.append($preview);
+    var $count = $('<span class="qc-editor-count" />');
+    $wrap.append($('<div class="qc-editor-status" />').append('<span>MARKDOWN · QQCHANNEL</span>').append($count));
+    function updateCount() {
+      var length = ($text.val() || '').replace(/\s/g, '').length;
+      $count.text('已输入 ' + length + ' 字');
+    }
+    $text.on('input propertychange', updateCount);
+    updateCount();
+  }
+  enhanceEditor();
+  $('.typecho-post-area').on('click', '.message.notice .yes', function () { setTimeout(enhanceEditor, 0); });
+});
+</script>
+        <?php
+    }
+}
+
+Typecho_Plugin::factory('admin/write-post.php')->bottom = array('QQChannel_Admin_Editor', 'render');
+Typecho_Plugin::factory('admin/write-page.php')->bottom = array('QQChannel_Admin_Editor', 'render');
 
 function themeInit($archive) {
     $request = $archive->request;

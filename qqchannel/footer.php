@@ -17,6 +17,27 @@
 
 <script>
 (function () {
+  // 浅色 / 深色主题
+  var themeToggles = document.querySelectorAll('[data-theme-toggle]');
+  function refreshThemeToggles() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var label = dark ? '切换到浅色主题' : '切换到深色主题';
+    themeToggles.forEach(function (toggle) {
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+      toggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    });
+  }
+  refreshThemeToggles();
+  themeToggles.forEach(function (toggle) {
+    toggle.addEventListener('click', function () {
+      var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem('qqchannel-theme', theme); } catch (e) {}
+      refreshThemeToggles();
+    });
+  });
+
   // 移动端抽屉侧栏
   var menuBtn = document.getElementById('mobileMenuBtn');
   var sidebar = document.querySelector('.sidebar');
@@ -47,39 +68,69 @@
     });
   }
 
-  // 分享：复制当前页面链接
-  var share = document.getElementById('shareBtn');
+  // 详情页分享与赞助
+  var share = document.getElementById('postShareBtn');
   if (share) {
+    var shareTimer;
+    function shareFeedback(ok) {
+      var label = share.querySelector('span');
+      if (!label) return;
+      clearTimeout(shareTimer);
+      label.textContent = ok ? '已复制' : '复制失败';
+      shareTimer = setTimeout(function () { label.textContent = '分享'; }, 2000);
+    }
+    function fallbackCopy(url) {
+      var input = document.createElement('textarea');
+      input.value = url;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(input);
+      shareFeedback(copied);
+    }
     share.addEventListener('click', function () {
-      var url = location.href;
-      function done() {
-        share.title = '链接已复制';
-        setTimeout(function () { share.title = '复制本页链接'; }, 2000);
-      }
+      var url = share.getAttribute('data-url') || location.href;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done).catch(done);
+        navigator.clipboard.writeText(url).then(function () { shareFeedback(true); }).catch(function () { fallbackCopy(url); });
       } else {
-        var t = document.createElement('textarea');
-        t.value = url;
-        document.body.appendChild(t);
-        t.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(t);
-        done();
+        fallbackCopy(url);
       }
     });
   }
+  var rewardToggle = document.getElementById('rewardToggle');
+  var rewardPanel = document.getElementById('rewardPanel');
+  if (rewardToggle && rewardPanel) {
+    rewardToggle.addEventListener('click', function () {
+      var open = rewardPanel.hidden;
+      rewardPanel.hidden = !open;
+      rewardToggle.classList.toggle('is-active', open);
+      rewardToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
   // 朋友圈长文与评论展开
+  function refreshMomentText(text) {
+    var toggle = document.querySelector('[data-text-toggle="' + text.id + '"]');
+    if (!toggle || !text.classList.contains('is-collapsed')) return;
+    toggle.classList.toggle('show', text.scrollHeight > text.clientHeight + 4);
+  }
   document.querySelectorAll('.moment-text').forEach(function (text) {
     var toggle = document.querySelector('[data-text-toggle="' + text.id + '"]');
     if (!toggle) return;
-    if (text.scrollHeight > text.clientHeight + 4) toggle.classList.add('show');
+    refreshMomentText(text);
     toggle.addEventListener('click', function () {
       var collapsed = text.classList.toggle('is-collapsed');
       toggle.textContent = collapsed ? '全文' : '收起';
       toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (collapsed) refreshMomentText(text);
     });
   });
+  window.addEventListener('load', function () { document.querySelectorAll('.moment-text').forEach(refreshMomentText); });
+  window.addEventListener('resize', function () { document.querySelectorAll('.moment-text').forEach(refreshMomentText); });
   document.querySelectorAll('[data-comments-toggle]').forEach(function (toggle) {
     toggle.addEventListener('click', function () {
       var list = document.getElementById(toggle.getAttribute('data-comments-toggle'));
@@ -105,15 +156,61 @@
   lightbox.addEventListener('click', closeLightbox);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
 
-  // 富文本动态编辑器与图片 / 视频上传
+  // 点击“分享你的新鲜事”展开编辑器
   var feedForm = document.getElementById('feedForm');
+  var publishTrigger = document.getElementById('publishTrigger');
+  var feedCancel = document.getElementById('feedCancel');
+  function setComposer(open) {
+    if (!feedForm || !publishTrigger) return;
+    feedForm.hidden = !open;
+    publishTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var editor = document.getElementById('feedEditor');
+      if (editor) editor.focus();
+    }
+  }
+  if (publishTrigger) publishTrigger.addEventListener('click', function () { setComposer(feedForm.hidden); });
+  if (feedCancel) feedCancel.addEventListener('click', function () { setComposer(false); });
+
+  // 富文本动态编辑器与图片 / 视频上传
   var feedMessage = document.getElementById('feedMessage');
   var editor = document.getElementById('feedEditor');
   var feedText = document.getElementById('feedText');
+  var mediaPreview = document.getElementById('editorMediaPreview');
   var activeUploads = 0;
   var savedRange = null;
   function showFeedMessage(text) { if (feedMessage) feedMessage.textContent = text; }
   function syncEditor() { if (editor && feedText) feedText.value = editor.innerHTML; }
+  function refreshMediaPreview() {
+    if (!editor || !mediaPreview) return;
+    var media = editor.querySelectorAll('img,video');
+    mediaPreview.innerHTML = '';
+    mediaPreview.hidden = media.length === 0;
+    media.forEach(function (node) {
+      var item = document.createElement('div');
+      item.className = 'attachment-preview';
+      var preview = document.createElement(node.tagName === 'VIDEO' ? 'video' : 'img');
+      preview.src = node.src;
+      if (node.tagName === 'VIDEO') { preview.muted = true; preview.preload = 'metadata'; }
+      var kind = document.createElement('span');
+      kind.className = 'attachment-kind';
+      kind.textContent = node.tagName === 'VIDEO' ? '视频' : '图片';
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'attachment-remove';
+      remove.textContent = '×';
+      remove.title = '移除附件';
+      remove.addEventListener('click', function () {
+        var parent = node.parentElement;
+        node.remove();
+        if (parent && parent !== editor && !parent.textContent.trim() && !parent.querySelector('img,video')) parent.remove();
+        syncEditor();
+        refreshMediaPreview();
+      });
+      item.appendChild(preview); item.appendChild(kind); item.appendChild(remove);
+      mediaPreview.appendChild(item);
+    });
+  }
   function saveRange() {
     if (!editor || !window.getSelection) return;
     var selection = window.getSelection();
@@ -130,7 +227,7 @@
   }
   if (editor && feedForm) {
     document.execCommand('styleWithCSS', false, false);
-    editor.addEventListener('input', function () { syncEditor(); saveRange(); });
+    editor.addEventListener('input', function () { syncEditor(); saveRange(); refreshMediaPreview(); });
     editor.addEventListener('keyup', saveRange);
     editor.addEventListener('mouseup', saveRange);
     editor.addEventListener('blur', saveRange);
@@ -164,6 +261,7 @@
     document.execCommand('insertHTML', false, html);
     syncEditor();
     saveRange();
+    refreshMediaPreview();
   }
   function uploadOne(file, kind) {
     if (file.size > 50 * 1024 * 1024) { showFeedMessage(file.name + ' 超过 50MB'); return Promise.resolve(); }
@@ -210,7 +308,13 @@
       fetch(feedForm.action, {method: 'POST', body: data, credentials: 'same-origin'})
         .then(function (r) { return r.json(); })
         .then(function (r) {
-          if (r.ok) { location.reload(); return; }
+          if (r.ok) {
+            showFeedMessage('发布成功，正在载入最新动态…');
+            var target = r.url || feedForm.action;
+            target += (target.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+            location.replace(target);
+            return;
+          }
           showFeedMessage(r.message || '发布失败');
           submit.disabled = false;
         })
