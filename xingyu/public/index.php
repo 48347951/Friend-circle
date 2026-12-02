@@ -1066,41 +1066,27 @@ $bootData = [
 
     <div class="sidebar-scroll">
     <div class="nav-group">
-      <div class="nav-title"><span>主页导航</span><svg><use href="#i-chevron"/></svg></div>
-      <div class="nav-item" data-page="discover">
-        <svg><use href="#i-compass"/></svg>
-        探索发现
+      <div class="nav-title"><span>浏览</span></div>
+      <div class="nav-item active" data-page="home">
+        <svg><use href="#i-play"/></svg>
+        影视首页
       </div>
-    </div>
-
-    <div class="nav-group">
-      <div class="nav-title"><span>未加入的频道</span><svg><use href="#i-chevron"/></svg></div>
-      <div class="nav-item active" data-page="plaza">
-        <span class="nav-avatar"><svg><use href="#i-spark"/></svg></span>
-        星屿社区
+      <div class="nav-item" data-page="plaza">
+        <svg><use href="#i-spark"/></svg>
+        广场动态
       </div>
       <div class="nav-item" data-page="messages">
         <svg><use href="#i-bell"/></svg>
-        重要通知
-      </div>
-      <div class="nav-item">
-        <svg><use href="#i-smile"/></svg>
-        欢迎萌新
-      </div>
-      <div class="nav-item">
-        <svg><use href="#i-chat"/></svg>
-        闲聊大厅
-      </div>
-      <div class="nav-item">
-        <svg><use href="#i-calendar"/></svg>
-        签到打卡区
-      </div>
-      <div class="nav-item">
-        <svg><use href="#i-lock"/></svg>
-        游戏休闲区
+        私信消息
       </div>
     </div>
-    <button class="collapse-btn" type="button">展开全部<svg><use href="#i-chevron"/></svg></button>
+    <div class="nav-group">
+      <div class="nav-title"><span>创作</span></div>
+      <div class="nav-item" data-page="publish">
+        <svg><use href="#i-plus"/></svg>
+        发布动态
+      </div>
+    </div>
     </div>
 
     <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false">
@@ -1182,31 +1168,7 @@ $bootData = [
           <button class="film-more" type="button">更多<svg><use href="#i-chevron"/></svg></button>
         </div>
         <div class="film-grid">
-          <article class="film-card">
-            <div class="poster p1"><span class="poster-badge">独播</span><span class="poster-rate">9.2</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>星河信使</h4><p>更新至 8 集 · 科幻</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p2"><span class="poster-badge">热播</span><span class="poster-rate">8.8</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>雾城谜案</h4><p>全 16 集 · 悬疑</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p3"><span class="poster-badge">新作</span><span class="poster-rate">9.0</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>晚风与你</h4><p>更新至 12 集 · 爱情</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p4"><span class="poster-badge">独播</span><span class="poster-rate">8.6</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>雪山回声</h4><p>全 10 集 · 冒险</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p5"><span class="poster-badge">热播</span><span class="poster-rate">9.4</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>人生风味</h4><p>更新至 6 集 · 纪录</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p6"><span class="poster-badge">会员</span><span class="poster-rate">8.9</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>深海奇境</h4><p>全 8 集 · 自然</p>
-          </article>
-        </div>
+          </div>
       </section>
 
       <section class="film-section">
@@ -1215,31 +1177,7 @@ $bootData = [
           <button class="film-more" type="button">更多<svg><use href="#i-chevron"/></svg></button>
         </div>
         <div class="film-grid">
-          <article class="film-card">
-            <div class="poster p7"><span class="poster-badge">经典</span><span class="poster-rate">9.7</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>时光邮局</h4><p>2024 · 剧情 · 118 分钟</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p8"><span class="poster-badge">高分</span><span class="poster-rate">9.5</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>夏日终章</h4><p>2023 · 青春 · 106 分钟</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p9"><span class="poster-badge">独家</span><span class="poster-rate">9.3</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>无声山谷</h4><p>2025 · 悬疑 · 124 分钟</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p10"><span class="poster-badge">新作</span><span class="poster-rate">9.1</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>月球背面</h4><p>2026 · 科幻 · 132 分钟</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p11"><span class="poster-badge">口碑</span><span class="poster-rate">9.0</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>老街旧事</h4><p>2022 · 剧情 · 109 分钟</p>
-          </article>
-          <article class="film-card">
-            <div class="poster p12"><span class="poster-badge">经典</span><span class="poster-rate">8.9</span><span class="poster-play"><svg><use href="#i-play"/></svg></span></div>
-            <h4>风之谷口</h4><p>2021 · 动画 · 98 分钟</p>
-          </article>
-        </div>
+          </div>
       </section>
     </div>
 
@@ -1312,269 +1250,7 @@ $bootData = [
             <div class="tab" data-filter="反诈讨论区">反诈讨论区</div>
           </nav>
 
-          <article class="post" data-cat="反诈讨论区">
-            <div class="post-head">
-              <div class="avatar av-blue">S</div>
-              <div class="post-meta"><span class="name">SDY</span><span>·</span><span>11-13</span></div>
-            </div>
-            <div class="post-body">被开户了怎么办？那个人天天给我短信轰炸，现在都知道我爸的名字了，而且。他还把我 vivo 账号给盗了，现在我把那个 vivo 账号给冻结了，不然的话，他一直给我改密码。</div>
-            <div class="post-media">
-              <div class="chat-shot" aria-label="帖子图片">
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:62%"></span><span class="chat-time">20:07</span></div>
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:48%"></span><span class="chat-time">20:07</span></div>
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:74%"></span><span class="chat-time">20:08</span></div>
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:55%"></span><span class="chat-time">20:08</span></div>
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:68%"></span><span class="chat-time">20:07</span></div>
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:42%"></span><span class="chat-time">20:07</span></div>
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:71%"></span><span class="chat-time">20:08</span></div>
-                <div class="chat-row"><span class="chat-dot"></span><span class="chat-bubble" style="width:52%"></span><span class="chat-time">20:09</span></div>
-              </div>
-            </div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">4</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>39</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>5</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="社区动态">
-            <div class="post-head">
-              <div class="avatar av-pink">数</div>
-              <div class="post-meta"><span class="name">数学好想你</span><span>·</span><span>5 分钟前</span></div>
-            </div>
-            <div class="post-body">也没有带属性的女生</div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">23</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>5</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>1</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="社区动态">
-            <div class="post-head">
-              <div class="avatar av-green">等</div>
-              <div class="post-meta"><span class="name">等你</span><span>·</span><span>12 分钟前</span></div>
-            </div>
-            <div class="post-body">。小花仙好的呢</div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">8</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>3</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="活动专区">
-            <div class="post-head">
-              <div class="avatar av-orange">大</div>
-              <div class="post-meta"><span class="name">大越</span><span>·</span><span>28 分钟前</span></div>
-            </div>
-            <div class="post-body">分享图片</div>
-            <div class="post-media">
-              <svg class="art" viewBox="0 0 320 180" role="img" aria-label="星空夜景">
-                <defs>
-                  <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#101f3f"/><stop offset=".6" stop-color="#28496f"/><stop offset="1" stop-color="#7193b6"/>
-                  </linearGradient>
-                </defs>
-                <rect width="320" height="180" fill="url(#nightSky)"/>
-                <circle cx="248" cy="46" r="15" fill="#f6e9c9"/>
-                <circle cx="248" cy="46" r="26" fill="#f6e9c9" opacity=".1"/>
-                <g fill="#fff">
-                  <circle cx="34" cy="28" r="1.4" opacity=".9"/><circle cx="70" cy="52" r="1" opacity=".7"/>
-                  <circle cx="104" cy="22" r="1.2" opacity=".8"/><circle cx="140" cy="46" r="1" opacity=".6"/>
-                  <circle cx="182" cy="24" r="1.5" opacity=".85"/><circle cx="212" cy="64" r="1" opacity=".6"/>
-                  <circle cx="284" cy="24" r="1.2" opacity=".75"/><circle cx="300" cy="62" r="1" opacity=".55"/>
-                  <circle cx="56" cy="82" r="1" opacity=".5"/><circle cx="164" cy="74" r="1.2" opacity=".55"/>
-                </g>
-                <path d="M0 130 40 96l34 24 36-36 40 38 38-28 38 30 36-24 38 26 20-14v48H0Z" fill="#172c4d"/>
-                <path d="M0 146 36 120l34 20 38-24 40 26 42-24 40 24 38-20 38 22 14-8v44H0Z" fill="#1c3356"/>
-                <rect y="150" width="320" height="30" fill="#152745"/>
-                <ellipse cx="248" cy="157" rx="16" ry="4" fill="#f6e9c9" opacity=".18"/>
-                <ellipse cx="248" cy="166" rx="22" ry="4" fill="#f6e9c9" opacity=".1"/>
-                <g stroke="#f6e9c9" stroke-width="1" opacity=".14">
-                  <path d="M0 160h320M0 172h320"/>
-                </g>
-              </svg>
-            </div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">56</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>12</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>3</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="社区动态">
-            <div class="post-head">
-              <div class="avatar av-blue">冰</div>
-              <div class="post-meta"><span class="name">冰岛</span><span>·</span><span>45 分钟前</span></div>
-            </div>
-            <div class="post-body">离原上草，一岁一枯荣。野火烧不尽，春风吹又生</div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">12</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>2</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="功能讨论区">
-            <div class="post-head">
-              <div class="avatar av-purple">一</div>
-              <div class="post-meta"><span class="name">一直陪着你</span><span>·</span><span>1 小时前</span></div>
-            </div>
-            <div class="post-body">要买哪一种耳机比较好用 不怎么耗电快的</div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">4</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>6</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>1</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="社区动态">
-            <div class="post-head">
-              <div class="avatar av-pink">浅</div>
-              <div class="post-meta"><span class="name">浅笑心柔❤</span><span>·</span><span>1 小时前</span></div>
-            </div>
-            <div class="post-body">出来吹吹海风</div>
-            <div class="post-media">
-              <svg class="art" viewBox="0 0 320 180" role="img" aria-label="海边风景">
-                <defs>
-                  <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#9fd2f2"/><stop offset="1" stop-color="#e9f5fc"/>
-                  </linearGradient>
-                  <linearGradient id="seaWater" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#2f93d6"/><stop offset="1" stop-color="#7cc6ec"/>
-                  </linearGradient>
-                </defs>
-                <rect width="320" height="180" fill="url(#seaSky)"/>
-                <circle cx="246" cy="42" r="20" fill="#ffe28f"/>
-                <circle cx="246" cy="42" r="31" fill="#ffe28f" opacity=".22"/>
-                <rect y="98" width="320" height="82" fill="url(#seaWater)"/>
-                <g stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round" fill="none">
-                  <path d="M24 116q12-6 24 0t24 0"/><path d="M118 132q12-6 24 0t24 0"/>
-                  <path d="M30 148q12-6 24 0t24 0"/><path d="M210 120q10-5 20 0t20 0"/>
-                </g>
-                <path d="M0 158q40-8 80 0t80 0 80 0 80 0v22H0Z" fill="#f1dfc2"/>
-                <path d="M0 168q40-7 80 0t80 0 80 0 80 0v12H0Z" fill="#efd9b6"/>
-                <path d="M268 158c-2-26 0-44 6-58" stroke="#7a583c" stroke-width="7" fill="none" stroke-linecap="round"/>
-                <g fill="#2f7d52">
-                  <path d="M274 100c-14-8-28-8-38-2 12 2 24 6 34 12Z"/>
-                  <path d="M274 100c12-12 26-14 36-10-10 4-20 10-28 18Z"/>
-                  <path d="M274 100c-4-14 0-26 8-34 2 12 2 24-2 34Z"/>
-                  <path d="M274 100c10-2 20 2 26 10-10-2-20-2-28-2Z"/>
-                  <path d="M274 100c-12 2-20 8-24 16 10-4 18-8 26-8Z"/>
-                </g>
-                <circle cx="276" cy="104" r="4" fill="#8a5f3a"/>
-              </svg>
-            </div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">31</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>8</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>2</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="功能讨论区">
-            <div class="post-head">
-              <div class="avatar av-blue">朽</div>
-              <div class="post-meta"><span class="name">朽千手</span><span>·</span><span>2 小时前</span></div>
-            </div>
-            <div class="post-body">这个咋这么好玩，我之前都没发现 听说在这里可以看到别人发的小说（我本来是冲着小说去的，结果发现这个这么好玩，玩了半天才想起来正事）</div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">17</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>4</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>1</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="社区动态">
-            <div class="post-head">
-              <div class="avatar av-orange">虎</div>
-              <div class="post-meta"><span class="name">虎啸狮吼</span><span>·</span><span>2 小时前</span></div>
-            </div>
-            <div class="post-body">分享图片</div>
-            <div class="post-media">
-              <svg class="art" viewBox="0 0 320 180" role="img" aria-label="窗边书桌">
-                <defs>
-                  <linearGradient id="roomBg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#f7ede2"/><stop offset="1" stop-color="#ead8c6"/>
-                  </linearGradient>
-                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#ffd9a8"/><stop offset=".55" stop-color="#f4a78c"/><stop offset="1" stop-color="#c96f86"/>
-                  </linearGradient>
-                  <linearGradient id="deskGrad2" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#c99f79"/><stop offset="1" stop-color="#a97c57"/>
-                  </linearGradient>
-                  <clipPath id="winClip"><rect x="36" y="20" width="124" height="100" rx="8"/></clipPath>
-                </defs>
-                <rect width="320" height="180" fill="url(#roomBg)"/>
-                <g clip-path="url(#winClip)">
-                  <rect x="36" y="20" width="124" height="100" fill="url(#skyGrad)"/>
-                  <circle cx="92" cy="58" r="15" fill="#fff0c9"/>
-                  <path d="M36 96q28-18 52-4t48-2 24 6v30H36Z" fill="#a85f70" opacity=".5"/>
-                  <path d="M36 108q34-14 62 0t62 0 36-4v22H36Z" fill="#7d4559" opacity=".45"/>
-                </g>
-                <rect x="36" y="20" width="124" height="100" rx="8" fill="none" stroke="#fbf4ec" stroke-width="6"/>
-                <path d="M98 20v100M36 70h124" stroke="#fbf4ec" stroke-width="5"/>
-                <rect y="132" width="320" height="48" fill="url(#deskGrad2)"/>
-                <rect y="132" width="320" height="6" fill="#d9b391" opacity=".6"/>
-                <ellipse cx="160" cy="136" rx="86" ry="6" fill="#8a5f3f" opacity=".18"/>
-                <rect x="238" y="34" width="54" height="46" rx="4" fill="#fbf4ec"/>
-                <rect x="244" y="40" width="42" height="34" rx="2" fill="#cfdff2"/>
-                <circle cx="266" cy="52" r="7" fill="#f6c97a"/>
-                <path d="M244 68q10-8 20-2t22-2v10h-42Z" fill="#9db9a4"/>
-                <g>
-                  <rect x="48" y="118" width="56" height="9" rx="2" fill="#7d93c9"/>
-                  <rect x="52" y="109" width="50" height="9" rx="2" fill="#d98f7a"/>
-                  <rect x="55" y="100" width="44" height="9" rx="2" fill="#8fbf9a"/>
-                </g>
-                <g>
-                  <ellipse cx="158" cy="130" rx="19" ry="4" fill="#8a5f3f" opacity=".2"/>
-                  <path d="M145 113h24l-2.5 15.5q-9.5 3-19 0Z" fill="#fbf7f2"/>
-                  <path d="M169 115q7 0 7 5.5t-8 5" fill="none" stroke="#fbf7f2" stroke-width="3" stroke-linecap="round"/>
-                  <path d="M147.5 117h19l-1.2 8q-8.3 2.4-16.6 0Z" fill="#b97a52" opacity=".85"/>
-                </g>
-                <g>
-                  <rect x="230" y="120" width="26" height="14" rx="3" fill="#c98d6b"/>
-                  <path d="M243 120c-3-12 0-21 0-27" stroke="#4c7a4f" stroke-width="3" fill="none" stroke-linecap="round"/>
-                  <path d="M243 103c-9-3-14 1-16 6 8 3 14 1 17-2" fill="#5d9a60"/>
-                  <path d="M243 96c7-8 14-9 20-6-3 8-11 12-19 10" fill="#6aa86c"/>
-                  <path d="M243 110c8-2 13 2 15 7-8 2-14 0-16-3" fill="#7bb87e"/>
-                </g>
-              </svg>
-            </div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">42</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>10</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>4</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="反诈讨论区">
-            <div class="post-head">
-              <div class="avatar av-orange">心</div>
-              <div class="post-meta"><span class="name">心灵手巧</span><span>·</span><span>3 小时前</span></div>
-            </div>
-            <div class="post-body">家人们，洁身自好，守住身心清净；不看不传不良内容，不越道德底线。自尊自爱，家庭和睦，福气自来。清白做人，平安顺遂。</div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">9</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>3</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
-            </div>
-          </article>
-
-          <article class="post" data-cat="账号讨论区">
-            <div class="post-head">
-              <div class="avatar av-green">H</div>
-              <div class="post-meta"><span class="name">Heliotrope</span><span>·</span><span>4 小时前</span></div>
-            </div>
-            <div class="post-body">问问</div>
-            <div class="post-actions">
-              <button class="act like"><svg><use href="#i-like"/></svg><span class="cnt">2</span></button>
-              <button class="act"><svg><use href="#i-comment"/></svg><span>1</span></button>
-              <button class="act"><svg><use href="#i-share"/></svg><span>0</span></button>
-            </div>
-          </article>
-        </section>
+          </section>
 
         <!-- 右侧栏 -->
         <aside class="right-col">
@@ -1602,74 +1278,6 @@ $bootData = [
     </div>
 
     <!-- 频道广场 -->
-    <div class="content page" id="page-discover">
-      <div class="chip-row">
-        <button class="chip active" type="button">全部</button>
-        <button class="chip" type="button">游戏</button>
-        <button class="chip" type="button">音乐</button>
-        <button class="chip" type="button">学习</button>
-        <button class="chip" type="button">生活</button>
-        <button class="chip" type="button">科技</button>
-        <button class="chip" type="button">摄影</button>
-      </div>
-      <div class="guild-grid">
-        <article class="guild-card">
-          <div class="guild-card-top">
-            <div class="guild-ico g1"><svg><use href="#i-spark"/></svg></div>
-            <button class="mini-join" type="button">加入</button>
-          </div>
-          <h3>星屿社区 <svg><use href="#i-verified"/></svg></h3>
-          <p>年轻人的兴趣交流基地</p>
-          <div class="guild-card-meta"><svg><use href="#i-users"/></svg>35.28万 成员</div>
-        </article>
-        <article class="guild-card">
-          <div class="guild-card-top">
-            <div class="guild-ico g2"><svg><use href="#i-spark"/></svg></div>
-            <button class="mini-join" type="button">加入</button>
-          </div>
-          <h3>音乐星球</h3>
-          <p>分享歌单，聊聊你最近的单曲循环</p>
-          <div class="guild-card-meta"><svg><use href="#i-users"/></svg>12.6万 成员</div>
-        </article>
-        <article class="guild-card">
-          <div class="guild-card-top">
-            <div class="guild-ico g3"><svg><use href="#i-spark"/></svg></div>
-            <button class="mini-join" type="button">加入</button>
-          </div>
-          <h3>游戏研究所</h3>
-          <p>开黑组队、攻略分享与版本讨论</p>
-          <div class="guild-card-meta"><svg><use href="#i-users"/></svg>28.4万 成员</div>
-        </article>
-        <article class="guild-card">
-          <div class="guild-card-top">
-            <div class="guild-ico g4"><svg><use href="#i-spark"/></svg></div>
-            <button class="mini-join" type="button">加入</button>
-          </div>
-          <h3>学习打卡营</h3>
-          <p>早起、阅读、备考，一起自律成长</p>
-          <div class="guild-card-meta"><svg><use href="#i-users"/></svg>9.8万 成员</div>
-        </article>
-        <article class="guild-card">
-          <div class="guild-card-top">
-            <div class="guild-ico g5"><svg><use href="#i-spark"/></svg></div>
-            <button class="mini-join" type="button">加入</button>
-          </div>
-          <h3>摄影日记</h3>
-          <p>记录光影瞬间，分享拍摄心得</p>
-          <div class="guild-card-meta"><svg><use href="#i-users"/></svg>6.3万 成员</div>
-        </article>
-        <article class="guild-card">
-          <div class="guild-card-top">
-            <div class="guild-ico g6"><svg><use href="#i-spark"/></svg></div>
-            <button class="mini-join" type="button">加入</button>
-          </div>
-          <h3>科技前沿</h3>
-          <p>数码新品、AI 动态与效率工具</p>
-          <div class="guild-card-meta"><svg><use href="#i-users"/></svg>15.1万 成员</div>
-        </article>
-      </div>
-    </div>
-
     <!-- 发布 -->
     <div class="content page" id="page-publish">
       <div class="compose-card">
@@ -1708,47 +1316,7 @@ $bootData = [
           <button class="msg-tab" type="button">私信</button>
           <button class="msg-tab" type="button">互动</button>
         </div>
-        <div class="msg-item">
-          <span class="msg-ico"><svg><use href="#i-bell"/></svg></span>
-          <div class="msg-body">
-            <b>系统通知 <span class="msg-dot"></span></b>
-            <p>欢迎加入星屿社区，完善资料可获得专属徽章</p>
-          </div>
-          <span class="msg-time">刚刚</span>
         </div>
-        <div class="msg-item">
-          <span class="msg-ico pink"><svg><use href="#i-comment"/></svg></span>
-          <div class="msg-body">
-            <b>评论提醒 <span class="msg-dot"></span></b>
-            <p>有人回复了你的动态：“说得好，先收藏了”</p>
-          </div>
-          <span class="msg-time">12 分钟前</span>
-        </div>
-        <div class="msg-item">
-          <span class="msg-ico pink"><svg><use href="#i-like"/></svg></span>
-          <div class="msg-body">
-            <b>点赞提醒</b>
-            <p>你的动态获得了 12 个赞</p>
-          </div>
-          <span class="msg-time">1 小时前</span>
-        </div>
-        <div class="msg-item">
-          <span class="msg-ico warm"><svg><use href="#i-megaphone"/></svg></span>
-          <div class="msg-body">
-            <b>活动通知</b>
-            <p>本周话题「城市日落」征集开始啦，快来参与</p>
-          </div>
-          <span class="msg-time">3 小时前</span>
-        </div>
-        <div class="msg-item">
-          <span class="msg-ico green"><svg><use href="#i-chat"/></svg></span>
-          <div class="msg-body">
-            <b>木木</b>
-            <p>在吗？想请教你一个问题</p>
-          </div>
-          <span class="msg-time">昨天</span>
-        </div>
-      </div>
     </div>
 
     <!-- 我的 -->

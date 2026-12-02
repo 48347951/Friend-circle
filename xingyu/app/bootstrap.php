@@ -87,11 +87,46 @@ function db(): PDO
     }
 
     $pdo->exec("SET time_zone = '+08:00'");
+    migrate_db($pdo);
     $hasUsers = $pdo->query("SHOW TABLES LIKE 'users'")->fetchColumn();
     if (!$hasUsers) {
         init_database($pdo);
     }
     return $pdo;
+}
+
+/**
+ * 轻量迁移：兼容已安装站点，补齐新字段与默认采集源。
+ */
+function migrate_db(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) { return; }
+    $done = true;
+
+    $hasMovies = $pdo->query("SHOW TABLES LIKE 'movies'")->fetchColumn();
+    if ($hasMovies) {
+        $cols = [
+            'play_from' => "VARCHAR(500) NOT NULL DEFAULT ''",
+            'play_sources' => 'TEXT DEFAULT NULL',
+        ];
+        foreach ($cols as $col => $def) {
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
+            $stmt->execute(['movies', $col]);
+            if (!(int)$stmt->fetchColumn()) {
+                $pdo->exec('ALTER TABLE movies ADD COLUMN ' . $col . ' ' . $def);
+            }
+        }
+    }
+
+    $hasSources = $pdo->query("SHOW TABLES LIKE 'sources'")->fetchColumn();
+    if ($hasSources) {
+        $cnt = (int)$pdo->query('SELECT COUNT(*) FROM sources')->fetchColumn();
+        if ($cnt === 0) {
+            $pdo->prepare('INSERT INTO sources(name,api_url,api_key,adapter,enabled,created_at) VALUES(?,?,?,?,?,?)')
+                ->execute(['极速资源(jszyapi)', 'https://jszyapi.com/api.php/provide/vod', '', 'apple', 1, date('Y-m-d H:i:s')]);
+        }
+    }
 }
 
 function init_database(PDO $pdo, bool $withDemo = true, ?array $admin = null): void
@@ -124,76 +159,33 @@ function init_database(PDO $pdo, bool $withDemo = true, ?array $admin = null): v
     foreach ($defaults as $k => $v) { $ins->execute([$k, $v]); }
 
     $now = date('Y-m-d H:i:s');
+
+    // 默认采集源（极速资源 jszyapi，苹果 CMS 适配器）
+    $srcIns = $pdo->prepare('INSERT INTO sources(name,api_url,api_key,adapter,enabled,created_at) SELECT ?,?,?,?,?,? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM sources LIMIT 1)');
+    $srcIns->execute(['极速资源(jszyapi)', 'https://jszyapi.com/api.php/provide/vod', '', 'apple', 1, $now]);
+
+    // 仅创建管理员账号，不再预置演示用户/影视/动态；影视由后台采集获得
     if ($admin !== null) {
-        $users = [[
-            (string)$admin['email'],
-            (string)$admin['password'],
-            (string)$admin['nickname'],
-            'admin',
-            '本站管理员。',
-        ]];
-    } elseif (!$withDemo) {
-        $users = [['admin@xingyu.local', 'Admin123456', '屿管家', 'admin', '这里是星屿社区管理员。']];
+        $adminEmail = (string)$admin['email'];
+        $adminPass = (string)$admin['password'];
+        $adminName = (string)$admin['nickname'];
+        $adminBio = '本站管理员。';
     } else {
-        $users = [
-            ['admin@xingyu.local', 'Admin123456', '屿管家', 'admin', '这里是星屿社区管理员。'],
-            ['demo@xingyu.local', 'Demo123456', '屿民小星', 'user', '喜欢电影、音乐和夜晚的风。'],
-            ['mumu@xingyu.local', 'Demo123456', '木木', 'user', '一起看片吗？'],
-            ['sdy@xingyu.local', 'Demo123456', 'SDY', 'user', '记录生活，保持好奇。'],
-        ];
+        $adminEmail = 'admin@xingyu.local';
+        $adminPass = 'Admin123456';
+        $adminName = '屿管家';
+        $adminBio = '这里是星屿社区管理员。';
     }
     $u = $pdo->prepare('INSERT INTO users(email,password_hash,nickname,role,bio,email_verified,created_at) VALUES(?,?,?,?,?,1,?)');
-    $ids = [];
-    foreach ($users as $row) {
-        $u->execute([$row[0], password_hash($row[1], PASSWORD_DEFAULT), $row[2], $row[3], $row[4], $now]);
-        $ids[$row[2]] = (int)$pdo->lastInsertId();
-    }
+    $u->execute([$adminEmail, password_hash($adminPass, PASSWORD_DEFAULT), $adminName, 'admin', $adminBio, $now]);
+    $adminId = (int)$pdo->lastInsertId();
 
-    $movies = [
-        ['星海漫游', '2026', '剧集', '中国大陆', 9.6, '一支临时组建的探险队穿越未知星域，在寻找失落文明的路上，重新理解彼此与故乡。', 'p1', '全 12 集'],
-        ['星河信使', '2026', '剧集', '中国大陆', 9.2, '跨越星系的信件，承载着一段被遗忘的约定。', 'p1', '更新至 8 集'],
-        ['雾城谜案', '2025', '剧集', '中国大陆', 8.8, '浓雾笼罩的城市里，一桩旧案重新浮出水面。', 'p2', '全 16 集'],
-        ['晚风与你', '2026', '剧集', '中国大陆', 9.0, '夏天的晚风里，两个人慢慢靠近。', 'p3', '更新至 12 集'],
-        ['雪山回声', '2025', '剧集', '中国大陆', 8.6, '一支登山队在雪山深处听见了不该存在的回声。', 'p4', '全 10 集'],
-        ['人生风味', '2026', '纪录片', '中国大陆', 9.4, '沿着食物的香气，记录普通人的一日三餐。', 'p5', '更新至 6 集'],
-        ['深海奇境', '2024', '纪录片', '英国', 8.9, '潜入深海，遇见从未被记录的生命形态。', 'p6', '全 8 集'],
-        ['时光邮局', '2024', '电影', '中国大陆', 9.7, '一封寄往过去的信，改变了三个人的人生。', 'p7', '118 分钟'],
-        ['夏日终章', '2023', '电影', '日本', 9.5, '毕业前的最后一个夏天，他们决定不告而别。', 'p8', '106 分钟'],
-        ['无声山谷', '2025', '电影', '中国大陆', 9.3, '山谷里没有人说话，但每个人都在讲故事。', 'p9', '124 分钟'],
-        ['月球背面', '2026', '电影', '美国', 9.1, '月球背面的信号，来自一个不存在的人。', 'p10', '132 分钟'],
-        ['老街旧事', '2022', '电影', '中国大陆', 9.0, '一条老街，几代人的悲欢。', 'p11', '109 分钟'],
-        ['风之谷口', '2021', '动漫', '日本', 8.9, '风穿过山谷的时候，少年听见了远方。', 'p12', '98 分钟'],
-    ];
-    $m = $pdo->prepare('INSERT INTO movies(title,`year`,category,region,rating,description,tone,duration,video_url,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
-    $sampleVideo = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
-    foreach ($movies as $row) {
-        $m->execute([$row[0], $row[1], $row[2], $row[3], $row[4], $row[5], $row[6], $row[7], $sampleVideo, $now]);
-    }
-
-    if ($withDemo && isset($ids['屿民小星'], $ids['木木'], $ids['SDY'], $ids['屿管家'])) {
-        $posts = [
-            [$ids['屿民小星'], '今晚有人一起看《星海漫游》吗？想开个语音一起吐槽剧情。', '社区动态'],
-            [$ids['木木'], '周末去看了海，风很大，但心情很轻。', '社区动态'],
-            [$ids['SDY'], '😂🤣👍❤️', '社区动态'],
-            [$ids['屿管家'], '欢迎来到星屿社区。请友善交流，遇到问题可以在重要通知里反馈。', '活动专区'],
-        ];
-        $p = $pdo->prepare('INSERT INTO posts(user_id,content,category,created_at) VALUES(?,?,?,?)');
-        foreach ($posts as $i => $row) {
-            $p->execute([$row[0], $row[1], $row[2], date('Y-m-d H:i:s', time() - $i * 900)]);
-        }
-
-        $conv = $pdo->prepare('INSERT INTO conversations(user1_id,user2_id,updated_at) VALUES(?,?,?)');
-        $conv->execute([$ids['屿民小星'], $ids['木木'], $now]);
-        $cid = (int)$pdo->lastInsertId();
-        $msg = $pdo->prepare('INSERT INTO messages(conversation_id,sender_id,content,created_at) VALUES(?,?,?,?)');
-        $msg->execute([$cid, $ids['木木'], '在吗？晚上一起看电影吗？', $now]);
-        $msg->execute([$cid, $ids['屿民小星'], '在的，几点？', $now]);
-        $msg->execute([$cid, $ids['木木'], '八点，我开房间邀请你。', $now]);
-    } elseif ($admin !== null) {
-        $adminId = (int)array_values($ids)[0];
-        $pdo->prepare('INSERT INTO posts(user_id,content,category,created_at) VALUES(?,?,?,?)')
-            ->execute([$adminId, '欢迎来到' . (string)$admin['nickname'] . '的星屿社区，安装已完成。', '活动专区', $now]);
-    }
+    // 仅留一条欢迎动态
+    $welcome = $admin !== null
+        ? '欢迎来到' . $adminName . '的星屿社区，安装已完成。前往后台「采集接口」一键拉取影视资源。'
+        : '欢迎来到星屿社区。前往后台「采集接口」一键拉取影视资源，开始你的一起看之旅。';
+    $pdo->prepare('INSERT INTO posts(user_id,content,category,created_at) VALUES(?,?,?,?)')
+        ->execute([$adminId, $welcome, '活动专区', $now]);
 }
 
 function setting(string $key, ?string $default = null): ?string

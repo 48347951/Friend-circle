@@ -203,6 +203,18 @@ try {
             ok(['posts' => serialize_posts($rows, $uid), 'pagination' => paginate($total, $page, $per)]);
         }
 
+        case 'post': {
+            $id = (int)param('id', 0);
+            $row = get_post_row($id);
+            if (!$row) { fail('动态不存在', 404); }
+            $user = current_user();
+            $uid = $user ? (int)$user['id'] : 0;
+            if (($row['privacy'] ?? '') === 'private' && $uid !== (int)$row['user_id'] && (!$user || $user['role'] !== 'admin')) {
+                fail('动态不存在或无权查看', 404);
+            }
+            ok(['post' => serialize_posts([$row], $uid)[0]]);
+        }
+
         case 'create_post': {
             $user = client_post_or_fail();
             $content = trim((string)param('content', ''));
@@ -488,7 +500,7 @@ try {
             $pid = (int)db()->lastInsertId();
             db()->prepare('INSERT INTO party_members(party_id,user_id,joined_at,last_seen) VALUES(?,?,?,?)')
                 ->execute([$pid, (int)$user['id'], $now, $now]);
-            ok(['party' => ['id' => $pid, 'code' => $code], 'url' => '/party.php?code=' . $code]);
+            ok(['party' => ['id' => $pid, 'code' => $code], 'url' => '/player.php?code=' . $code]);
         }
 
         case 'join_party': {
@@ -655,6 +667,14 @@ try {
 
 function serialize_movie(array $m): array
 {
+    $sources = [];
+    if (!empty($m['play_sources'])) {
+        $decoded = json_decode((string)$m['play_sources'], true);
+        if (is_array($decoded)) { $sources = $decoded; }
+    }
+    if (!$sources && !empty($m['video_url'])) {
+        $sources = [['name' => '默认', 'episodes' => [['name' => '播放', 'url' => $m['video_url']]]]];
+    }
     return [
         'id' => (int)$m['id'],
         'title' => $m['title'],
@@ -665,6 +685,8 @@ function serialize_movie(array $m): array
         'description' => $m['description'],
         'cover' => $m['cover'] ?: '',
         'video_url' => $m['video_url'] ?: '',
+        'play_from' => $m['play_from'] ?? '',
+        'play_sources' => $sources,
         'duration' => $m['duration'],
         'tone' => $m['tone'] ?: 'p1',
         'source_id' => $m['source_id'] ? (int)$m['source_id'] : null,

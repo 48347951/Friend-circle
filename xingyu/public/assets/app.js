@@ -112,6 +112,7 @@
     modal.mask.classList.remove('open');
     var m = modal;
     modal = null;
+    document.body.classList.remove('xy-lock');
     setTimeout(function () { m.mask.remove(); }, 220);
   }
   function openModal(opts) {
@@ -137,11 +138,62 @@
     mask.appendChild(box);
     mask.addEventListener('click', function (e) { if (e.target === mask) closeModal(); });
     document.body.appendChild(mask);
-    requestAnimationFrame(function () { mask.classList.add('open'); });
+    requestAnimationFrame(function () { mask.classList.add('open'); document.body.classList.add('xy-lock'); });
     modal = { mask: mask, box: box, body: body };
     return modal;
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  /* ---------------- 灯箱（图片/视频查看） ---------------- */
+  var lightbox = null;
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove('show');
+    var lb = lightbox; lightbox = null;
+    document.body.style.overflow = '';
+    setTimeout(function () { lb.remove(); }, 240);
+  }
+  function openLightbox(media, idx) {
+    if (!media || !media.length) return;
+    var list = media.filter(function (m) { return m && (m.type === 'image' || m.type === 'video'); });
+    if (!list.length) return;
+    closeLightbox();
+    var i = Math.max(0, Math.min(list.length - 1, idx || 0));
+    var mask = h('div', 'xy-lightbox');
+    mask.innerHTML =
+      '<button class="lb-close" type="button" aria-label="关闭">×</button>' +
+      '<button class="lb-nav lb-prev" type="button" aria-label="上一个">‹</button>' +
+      '<button class="lb-nav lb-next" type="button" aria-label="下一个">›</button>' +
+      '<div class="lb-stage"></div>' +
+      '<div class="lb-cap"></div>';
+    function show() {
+      var st = mask.querySelector('.lb-stage');
+      st.innerHTML = '';
+      var m = list[i];
+      if (m.type === 'image') {
+        st.innerHTML = '<img src="' + m.path + '" alt="">';
+      } else {
+        st.innerHTML = '<video src="' + m.path + '" controls autoplay playsinline></video>';
+      }
+      mask.querySelector('.lb-cap').textContent = (i + 1) + ' / ' + list.length;
+      mask.querySelector('.lb-prev').style.display = list.length > 1 ? 'grid' : 'none';
+      mask.querySelector('.lb-next').style.display = list.length > 1 ? 'grid' : 'none';
+    }
+    mask.querySelector('.lb-close').addEventListener('click', closeLightbox);
+    mask.querySelector('.lb-prev').addEventListener('click', function () { i = (i - 1 + list.length) % list.length; show(); });
+    mask.querySelector('.lb-next').addEventListener('click', function () { i = (i + 1) % list.length; show(); });
+    mask.addEventListener('click', function (e) { if (e.target === mask) closeLightbox(); });
+    document.body.appendChild(mask);
+    lightbox = mask;
+    document.body.style.overflow = 'hidden';
+    show();
+    requestAnimationFrame(function () { mask.classList.add('show'); });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeLightbox(); closeModal(); }
+    if (lightbox) {
+      if (e.key === 'ArrowLeft') { var p = lightbox.querySelector('.lb-prev'); if (p) p.click(); }
+      else if (e.key === 'ArrowRight') { var n = lightbox.querySelector('.lb-next'); if (n) n.click(); }
+    }
+  });
 
   /* ---------------- 认证 ---------------- */
   function openAuth(mode) {
@@ -369,6 +421,11 @@
     if (!grids.length) return;
     grids[0].innerHTML = '';
     if (grids[1]) grids[1].innerHTML = '';
+    if (!S.movies.length) {
+      grids[0].innerHTML = '<div class="dm-empty" style="grid-column:1/-1">暂无影视内容，前往后台「采集接口」拉取资源</div>';
+      if (grids[1]) { var s0 = grids[1].closest('.film-section'); if (s0) s0.style.display = 'none'; }
+      return;
+    }
     S.movies.slice(0, 6).forEach(function (m, i) { grids[0].appendChild(movieCard(m, i)); });
     if (grids[1]) {
       S.movies.slice(6, 12).forEach(function (m, i) { grids[1].appendChild(movieCard(m, i + 6)); });
@@ -378,10 +435,19 @@
   }
 
   function updateHero() {
-    var movie = S.movies[0];
-    if (!movie) return;
-    S.hero = movie;
     var hero = document.querySelector('#page-home .film-hero');
+    var movie = S.movies[0];
+    if (!movie) {
+      S.hero = null;
+      if (hero) {
+        var t = hero.querySelector('h2'); if (t) t.textContent = '欢迎来到星屿社区';
+        var d = hero.querySelector('p'); if (d) d.textContent = '还没有影视内容，前往后台「采集接口」一键拉取海量资源，开启一起看。';
+        var sc = hero.querySelector('.film-score'); if (sc) sc.textContent = '';
+        var meta = hero.querySelector('.film-meta'); if (meta) meta.textContent = '影视 · 一起看';
+      }
+      return;
+    }
+    S.hero = movie;
     if (!hero) return;
     var title = hero.querySelector('h2');
     var meta = hero.querySelector('.film-meta');
@@ -413,63 +479,8 @@
     }
   }
 
-  async function openMovie(id) {
-    try {
-      var res = await apiGet('movie', { id: id });
-      if (!res.ok) throw new Error(res.error || '加载失败');
-      var movie = res.movie;
-      var body = h('div');
-      var cover = h('div', 'movie-cover ' + (movie.tone || 'p1'));
-      if (movie.cover) {
-        cover.style.backgroundImage = 'url("' + movie.cover.replace(/"/g, '%22') + '")';
-        cover.style.backgroundSize = 'cover';
-        cover.style.backgroundPosition = 'center';
-      }
-      var score = h('span', 'score', movie.rating ? Number(movie.rating).toFixed(1) : '');
-      cover.appendChild(score);
-      body.appendChild(cover);
-      body.appendChild(h('div', 'movie-desc', movie.description || '暂无简介'));
-      body.appendChild(h('div', '', [movie.year, movie.category, movie.region, movie.duration].filter(Boolean).join(' · ')));
-      var actions = h('div', 'movie-actions');
-      actions.style.marginTop = '16px';
-      var solo = h('button', 'xy-btn primary', '自己看');
-      solo.type = 'button';
-      solo.addEventListener('click', function () {
-        if (!movie.video_url) { toast('该影视暂未配置播放地址'); return; }
-        var wrap = h('div');
-        var video = document.createElement('video');
-        video.className = 'movie-player';
-        video.controls = true;
-        video.autoplay = true;
-        attachVideo(video, movie.video_url);
-        wrap.appendChild(video);
-        wrap.appendChild(h('p', 'movie-desc', '正在播放 · ' + movie.title));
-        var m = openModal({ title: movie.title, body: wrap, wide: true });
-        m.mask.classList.add('open');
-      });
-      var together = h('button', 'xy-btn ghost', '邀请一起看');
-      together.type = 'button';
-      together.addEventListener('click', async function () {
-        if (!S.user) { openAuth('login'); return; }
-        together.disabled = true;
-        together.textContent = '创建房间…';
-        try {
-          var r = await apiPost('create_party', { movie_id: movie.id });
-          if (!r.ok) throw new Error(r.error || '创建失败');
-          location.href = r.url;
-        } catch (ex) {
-          toast(ex.message);
-          together.disabled = false;
-          together.textContent = '邀请一起看';
-        }
-      });
-      actions.appendChild(solo);
-      actions.appendChild(together);
-      body.appendChild(actions);
-      openModal({ title: movie.title, body: body });
-    } catch (ex) {
-      toast(ex.message);
-    }
+  function openMovie(id) {
+    location.href = '/player.php?id=' + encodeURIComponent(id);
   }
 
   function bindFilmChips() {
@@ -555,8 +566,9 @@
           img.src = m.path;
           img.alt = '动态图片';
           img.loading = 'lazy';
-          img.addEventListener('click', function () {
-            openModal({ title: '查看图片', body: '<img src="' + m.path.replace(/"/g, '%22') + '" style="width:100%;border-radius:10px">' });
+          img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            openLightbox(post.media, post.media.indexOf(m));
           });
           grid.appendChild(img);
         });
@@ -568,10 +580,15 @@
         video.controls = true;
         video.preload = 'metadata';
         video.src = m.path;
+        video.addEventListener('click', function (e) { e.stopPropagation(); });
         mediaWrap.appendChild(video);
       });
       art.appendChild(mediaWrap);
     }
+    art.addEventListener('click', function (e) {
+      if (e.target.closest('button') || e.target.closest('video') || e.target.closest('.post-image-grid')) return;
+      location.href = '/post.php?id=' + post.id;
+    });
     var acts = h('div', 'post-actions');
     var like = h('button', 'act like' + (post.liked ? ' liked' : ''));
     like.type = 'button';
@@ -589,12 +606,12 @@
     var comment = h('button', 'act');
     comment.type = 'button';
     comment.innerHTML = '<svg><use href="#i-comment"/></svg><span>' + post.comments + '</span>';
-    comment.addEventListener('click', function () { openComments(post); });
+    comment.addEventListener('click', function (e) { e.stopPropagation(); location.href = '/post.php?id=' + post.id; });
     var share = h('button', 'act');
     share.type = 'button';
     share.innerHTML = '<svg><use href="#i-share"/></svg><span>分享</span>';
     share.addEventListener('click', function () {
-      var url = location.origin + '/?post=' + post.id;
+      var url = location.origin + '/post.php?id=' + post.id;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(function () { toast('链接已复制'); }).catch(function () { toast(url); });
       } else {
