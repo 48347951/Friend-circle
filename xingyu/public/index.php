@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
+require_installed();
 $bootUser = current_user();
 $bootData = [
     'user' => $bootUser ? user_public($bootUser) : null,

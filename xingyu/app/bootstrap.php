@@ -29,8 +29,8 @@ function db_config(): array
 {
     static $config = null;
     if ($config === null) {
-        $file = XY_APP . '/config.php';
-        $loaded = is_file($file) ? require $file : [];
+        $loaded = is_file(XY_APP . '/config.php') ? require XY_APP . '/config.php' : [];
+        $local = is_file(XY_APP . '/config.local.php') ? require XY_APP . '/config.local.php' : [];
         $config = array_merge([
             'host' => '127.0.0.1',
             'port' => '3306',
@@ -38,9 +38,24 @@ function db_config(): array
             'user' => 'xingyu',
             'pass' => 'xingyu123',
             'charset' => 'utf8mb4',
-        ], $loaded['db'] ?? []);
+        ], $loaded['db'] ?? [], $local['db'] ?? []);
     }
     return $config;
+}
+
+function is_installed(): bool
+{
+    return is_file(XY_APP . '/config.local.php') || is_file(XY_APP . '/installed.lock');
+}
+
+function require_installed(): void
+{
+    if (is_installed()) { return; }
+    if (strpos((string)($_SERVER['SCRIPT_NAME'] ?? ''), 'api.php') !== false) {
+        json_out(['ok' => false, 'error' => '站点尚未安装', 'install' => '/install.php'], 503);
+    }
+    header('Location: /install.php');
+    exit;
 }
 
 function db(): PDO
@@ -79,7 +94,7 @@ function db(): PDO
     return $pdo;
 }
 
-function init_database(PDO $pdo): void
+function init_database(PDO $pdo, bool $withDemo = true, ?array $admin = null): void
 {
     $schema = file_get_contents(XY_APP . '/schema.sql');
     foreach (preg_split('/;\s*\n/', (string)$schema) as $stmt) {
@@ -109,12 +124,24 @@ function init_database(PDO $pdo): void
     foreach ($defaults as $k => $v) { $ins->execute([$k, $v]); }
 
     $now = date('Y-m-d H:i:s');
-    $users = [
-        ['admin@xingyu.local', 'Admin123456', '屿管家', 'admin', '这里是星屿社区管理员。'],
-        ['demo@xingyu.local', 'Demo123456', '屿民小星', 'user', '喜欢电影、音乐和夜晚的风。'],
-        ['mumu@xingyu.local', 'Demo123456', '木木', 'user', '一起看片吗？'],
-        ['sdy@xingyu.local', 'Demo123456', 'SDY', 'user', '记录生活，保持好奇。'],
-    ];
+    if ($admin !== null) {
+        $users = [[
+            (string)$admin['email'],
+            (string)$admin['password'],
+            (string)$admin['nickname'],
+            'admin',
+            '本站管理员。',
+        ]];
+    } elseif (!$withDemo) {
+        $users = [['admin@xingyu.local', 'Admin123456', '屿管家', 'admin', '这里是星屿社区管理员。']];
+    } else {
+        $users = [
+            ['admin@xingyu.local', 'Admin123456', '屿管家', 'admin', '这里是星屿社区管理员。'],
+            ['demo@xingyu.local', 'Demo123456', '屿民小星', 'user', '喜欢电影、音乐和夜晚的风。'],
+            ['mumu@xingyu.local', 'Demo123456', '木木', 'user', '一起看片吗？'],
+            ['sdy@xingyu.local', 'Demo123456', 'SDY', 'user', '记录生活，保持好奇。'],
+        ];
+    }
     $u = $pdo->prepare('INSERT INTO users(email,password_hash,nickname,role,bio,email_verified,created_at) VALUES(?,?,?,?,?,1,?)');
     $ids = [];
     foreach ($users as $row) {
@@ -143,24 +170,30 @@ function init_database(PDO $pdo): void
         $m->execute([$row[0], $row[1], $row[2], $row[3], $row[4], $row[5], $row[6], $row[7], $sampleVideo, $now]);
     }
 
-    $posts = [
-        [$ids['屿民小星'], '今晚有人一起看《星海漫游》吗？想开个语音一起吐槽剧情。', '社区动态'],
-        [$ids['木木'], '周末去看了海，风很大，但心情很轻。', '社区动态'],
-        [$ids['SDY'], '😂🤣👍❤️', '社区动态'],
-        [$ids['屿管家'], '欢迎来到星屿社区。请友善交流，遇到问题可以在重要通知里反馈。', '活动专区'],
-    ];
-    $p = $pdo->prepare('INSERT INTO posts(user_id,content,category,created_at) VALUES(?,?,?,?)');
-    foreach ($posts as $i => $row) {
-        $p->execute([$row[0], $row[1], $row[2], date('Y-m-d H:i:s', time() - $i * 900)]);
-    }
+    if ($withDemo && isset($ids['屿民小星'], $ids['木木'], $ids['SDY'], $ids['屿管家'])) {
+        $posts = [
+            [$ids['屿民小星'], '今晚有人一起看《星海漫游》吗？想开个语音一起吐槽剧情。', '社区动态'],
+            [$ids['木木'], '周末去看了海，风很大，但心情很轻。', '社区动态'],
+            [$ids['SDY'], '😂🤣👍❤️', '社区动态'],
+            [$ids['屿管家'], '欢迎来到星屿社区。请友善交流，遇到问题可以在重要通知里反馈。', '活动专区'],
+        ];
+        $p = $pdo->prepare('INSERT INTO posts(user_id,content,category,created_at) VALUES(?,?,?,?)');
+        foreach ($posts as $i => $row) {
+            $p->execute([$row[0], $row[1], $row[2], date('Y-m-d H:i:s', time() - $i * 900)]);
+        }
 
-    $conv = $pdo->prepare('INSERT INTO conversations(user1_id,user2_id,updated_at) VALUES(?,?,?)');
-    $conv->execute([$ids['屿民小星'], $ids['木木'], $now]);
-    $cid = (int)$pdo->lastInsertId();
-    $msg = $pdo->prepare('INSERT INTO messages(conversation_id,sender_id,content,created_at) VALUES(?,?,?,?)');
-    $msg->execute([$cid, $ids['木木'], '在吗？晚上一起看电影吗？', $now]);
-    $msg->execute([$cid, $ids['屿民小星'], '在的，几点？', $now]);
-    $msg->execute([$cid, $ids['木木'], '八点，我开房间邀请你。', $now]);
+        $conv = $pdo->prepare('INSERT INTO conversations(user1_id,user2_id,updated_at) VALUES(?,?,?)');
+        $conv->execute([$ids['屿民小星'], $ids['木木'], $now]);
+        $cid = (int)$pdo->lastInsertId();
+        $msg = $pdo->prepare('INSERT INTO messages(conversation_id,sender_id,content,created_at) VALUES(?,?,?,?)');
+        $msg->execute([$cid, $ids['木木'], '在吗？晚上一起看电影吗？', $now]);
+        $msg->execute([$cid, $ids['屿民小星'], '在的，几点？', $now]);
+        $msg->execute([$cid, $ids['木木'], '八点，我开房间邀请你。', $now]);
+    } elseif ($admin !== null) {
+        $adminId = (int)array_values($ids)[0];
+        $pdo->prepare('INSERT INTO posts(user_id,content,category,created_at) VALUES(?,?,?,?)')
+            ->execute([$adminId, '欢迎来到' . (string)$admin['nickname'] . '的星屿社区，安装已完成。', '活动专区', $now]);
+    }
 }
 
 function setting(string $key, ?string $default = null): ?string

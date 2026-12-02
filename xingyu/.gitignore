@@ -1,4 +1,7 @@
 /public/uploads/*
 !/public/uploads/.gitkeep
 /data/
+/app/config.local.php
+/app/installed.lock
+/public/install.php.disabled
 .DS_Store

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/bootstrap.php';
+require_installed();
 require_once __DIR__ . '/../app/Storage.php';
 require_once __DIR__ . '/../app/Mailer.php';
 
